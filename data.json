@@ -216,6 +216,14 @@
       "free": true,
       "id": "mwwojli82e1s",
       "at": "2026-11-25T22:13:07.616Z"
+    },
+    {
+      "type": "drop",
+      "week": 13,
+      "player": "ben",
+      "team": "DAL",
+      "id": "mx8d8ob2viiv",
+      "at": "2026-12-04T02:29:56.366Z"
     }
   ]
 }
