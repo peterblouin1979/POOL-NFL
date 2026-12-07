@@ -468,7 +468,7 @@ footer .wrap{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:1
         <li>Quand un joueur a des équipes en bye, les autres droppent le nombre d'équipes qu'il faut pour être à égalité. La page calcule le nombre de drops; le joueur choisit lesquels et doit les annoncer avant le premier match de la semaine (le jeudi).</li>
         <li>2 échanges chacun par saison.</li>
         <li>À partir de la 6<sup>e</sup> semaine, un joueur qui est à −7 ou pire peut échanger ses équipes sans limite jusqu'à ce qu'il revienne à −6. Il ajoute aussi une 8<sup>e</sup> équipe.</li>
-        <li><b>Nouveau (décembre 2026) :</b> dès qu'un joueur qui a une 8<sup>e</sup> équipe rattrape le 2<sup>e</sup> (même nombre de points ou plus, à la fin d'une semaine), il perd sa 8<sup>e</sup> équipe à partir de la semaine suivante. Elle redevient libre. S'il retombe à −7 ou pire, il peut en ajouter une autre.</li>
+        <li><b>Nouveau (décembre 2026) :</b> dès qu'un joueur qui a une 8<sup>e</sup> équipe égalise le 2<sup>e</sup> (à la fin d'une semaine), il retombe à 7 équipes à partir de la semaine suivante. Il choisit laquelle de ses équipes il retire, avant le premier match; s'il ne choisit pas, c'est sa 8<sup>e</sup> équipe qui part. L'équipe retirée redevient libre. S'il retombe à −7 ou pire, il peut ajouter une 8<sup>e</sup> équipe de nouveau.</li>
       </ol>
       <div class="money">
         <div><span class="eyebrow">Saison régulière</span><br><b>150 $</b> chacun · le gagnant empoche <b>450 $</b></div>
@@ -765,14 +765,17 @@ async function mutate(fn, message){
 
 /* ---------- Scoring ---------- */
 const byTime = (a, b) => (a.week - b.week) || String(a.at).localeCompare(String(b.at));
-// Règle 6 : la 8e équipe est retirée dès la semaine qui suit celle où son joueur a rattrapé le 2e.
-// CUTS[pid] = semaines à partir desquelles les 8e équipes ajoutées avant sont retirées (rempli par compute()).
+// Règle 6 : un joueur avec 8 équipes qui égalise le 2e retombe à 7 équipes dès la semaine suivante.
+// Il choisit laquelle retirer (entrée « release » de cette semaine-là); sans choix, c'est sa 8e équipe qui part.
+// CUTS[pid] = [{ week, rel }] : semaine où le retrait s'applique et l'entrée choisie (ou null). Rempli par compute().
 let CUTS = {};
-const isCut = (pid, e, w) => e.type === "add" && (CUTS[pid] || []).some(c => e.week < c && c <= w);
+const isCut = (pid, e, w) => e.type === "add" && (CUTS[pid] || []).some(c => !c.rel && e.week < c.week && c.week <= w);
+const isRel = (pid, e) => e.type === "release" && (CUTS[pid] || []).some(c => c.rel && c.rel.id === e.id);
 function rosterAt(pid, w, entries){
   const r = [...PB[pid].teams];
-  entries.filter(e => e.player === pid && e.week <= w && (e.type === "trade" || e.type === "add") && !isCut(pid, e, w)).sort(byTime).forEach(e => {
+  entries.filter(e => e.player === pid && e.week <= w && (e.type === "trade" || e.type === "add" || isRel(pid, e)) && !isCut(pid, e, w)).sort(byTime).forEach(e => {
     if (e.type === "trade") { const i = r.indexOf(e.team); if (i >= 0) r[i] = e.teamIn; }
+    else if (e.type === "release") { const i = r.indexOf(e.team); if (i >= 0) r.splice(i, 1); }
     else if (!r.includes(e.team)) r.push(e.team);
   });
   return r;
@@ -830,8 +833,10 @@ function compute(){
       if (!extra.length) return;
       const others = P.filter(q => q.id !== p.id), low = Math.min(...others.map(q => run[q.id]));
       if (run[p.id] < low) return;
-      (CUTS[p.id] = CUTS[p.id] || []).push(w + 1);
-      res.cuts.push({ pid: p.id, week: w + 1, after: w, teams: extra, caught: others.filter(q => run[q.id] === low).map(q => q.id), pts: run[p.id] });
+      const rel = [...entries].sort(byTime).reverse().find(e => e.type === "release" && e.player === p.id && e.week === w + 1 && rosters[p.id].includes(e.team)) || null;
+      (CUTS[p.id] = CUTS[p.id] || []).push({ week: w + 1, rel });
+      res.cuts.push({ pid: p.id, week: w + 1, after: w, team: rel ? rel.team : extra[0], chosen: !!rel, extra, roster8: rosters[p.id],
+        caught: others.filter(q => run[q.id] === low).map(q => q.id), pts: run[p.id] });
     });
   }
   res.totals = run;
@@ -955,7 +960,12 @@ function renderWeek(){
       }).join("")}<div class="help" style="margin-top:4px">En bye : ${esc(P.filter(q => wk.per[q.id].byes.length).map(q => `${q.name} (${wk.per[q.id].byes.map(tName).join(", ")})`).join(" · "))}</div></div></div></div>`;
   }
   R.cuts.filter(c => c.week === wk.w).forEach(c => {
-    html += `<div class="notice calm"><div><b>Règle 6 :</b> ${esc(PB[c.pid].name)} a rattrapé ${esc(c.caught.map(id => PB[id].name).join(" et "))} à la fin de la semaine ${c.after} (${c.pts} points). Sa 8<sup>e</sup> équipe, ${c.teams.map(t => `${logo(t, "sm")} <b>${esc(tName(t))}</b>`).join(", ")}, ne compte plus à partir de cette semaine.</div></div>`;
+    const who = `${esc(PB[c.pid].name)} a égalisé ${esc(c.caught.map(id => PB[id].name).join(" et "))} à la fin de la semaine ${c.after} (${c.pts} points) : il retombe à 7 équipes à partir de cette semaine.`;
+    const team = `${logo(c.team, "sm")} <b>${esc(tName(c.team))}</b>`;
+    const what = c.chosen ? `Il a retiré ${team}.` :
+      wk.firstKick > Date.now() ? `<b>Il doit retirer une de ses 8 équipes avant le premier match</b> (onglet « 8<sup>e</sup> équipe » plus bas). S'il ne choisit pas, c'est sa 8<sup>e</sup> équipe, ${team}, qui part.` :
+      `Aucun choix entré : c'est sa 8<sup>e</sup> équipe, ${team}, qui part.`;
+    html += `<div class="notice${c.chosen ? " calm" : ""}"><div><b>Règle 6 :</b> ${who} ${what}</div></div>`;
   });
   $("#wkNotice").innerHTML = html;
   // tally
@@ -1061,7 +1071,7 @@ function renderHeat(){
     teams.sort((a, b) => gone(a) - gone(b));
     h += `<tr class="grp" style="--pc:${p.color}"><th colspan="${W + 2}">${esc(p.name)}</th></tr>`;
     teams.forEach(t => {
-      h += `<tr class="${gone(t) ? "gone" : ""}"><th><span class="th-in">${logo(t, "sm")}${esc(tName(t))}${gone(t) ? `<small class="gone-tag">${R.cuts.some(c => c.pid === p.id && c.teams.includes(t)) ? "retirée" : "échangée"}</small>` : ""}</span></th>`;
+      h += `<tr class="${gone(t) ? "gone" : ""}"><th><span class="th-in">${logo(t, "sm")}${esc(tName(t))}${gone(t) ? `<small class="gone-tag">${R.cuts.some(c => c.pid === p.id && c.team === t) ? "retirée" : "échangée"}</small>` : ""}</span></th>`;
       for (let w = 1; w <= W; w++) {
         const wk = R.weeks[w], pr = wk.per[p.id];
         if (!pr.roster.includes(t)) { h += `<td class="na"></td>`; continue; }
@@ -1140,7 +1150,8 @@ function refreshForm(){
   const w = +$("#fWeek").value || R.cur, pid = $("#fPlayer").value || P[0].id;
   const wk = R.weeks[w], pr = wk.per[pid];
   $("#fInWrap").hidden = KIND !== "trade";
-  $("#fTeamLbl").textContent = KIND === "drop" ? "Équipe droppée" : KIND === "trade" ? "Équipe qui part" : "Équipe ajoutée";
+  const pend = KIND === "add" ? R.cuts.find(c => c.pid === pid && !c.chosen) : null;
+  $("#fTeamLbl").textContent = KIND === "drop" ? "Équipe droppée" : KIND === "trade" ? "Équipe qui part" : pend ? "Équipe retirée" : "Équipe ajoutée";
   let help = "", lock8 = false;
   if (KIND === "drop") {
     const opts = pr.roster.filter(t => wk.gameOf[t] && !pr.drops.includes(t));
@@ -1154,12 +1165,15 @@ function refreshForm(){
     const used = R.tradesUsed[pid], left = CONFIG.tradesPerSeason - used;
     help = R.catchUp[pid] ? `${PB[pid].name} est en <b>rattrapage</b> : cet échange ne compte pas dans sa limite.` :
       `${PB[pid].name} a utilisé <b>${used} échange${used > 1 ? "s" : ""} sur ${CONFIG.tradesPerSeason}</b>${left <= 0 ? " : plus d'échange permis sauf en rattrapage" : ""}. L'échange compte à partir de la semaine choisie.`;
+  } else if (pend) {
+    fillSelect($("#fTeam"), pend.roster8.map(t => [t, tFull(t)]), true);
+    help = `${PB[pid].name} a égalisé le 2<sup>e</sup> (règle 6) : il retombe à 7 équipes <b>dès la semaine ${pend.week}</b>. Choisis l'équipe qu'il retire, avant le premier match de la semaine ${pend.week}. Sans choix, c'est sa 8<sup>e</sup> équipe (${esc(tName(pend.extra[0]))}) qui part.`;
   } else {
     fillSelect($("#fTeam"), freeTeams(w).map(t => [t, tFull(t)]), true);
     const has8 = rosterAt(pid, W, DATA.entries).length > PB[pid].teams.length;
     const gap = R.standings.find(s => s.p.id === pid).gap;
-    help = has8 ? `${PB[pid].name} a déjà une 8<sup>e</sup> équipe. Il la perd dès qu'il rattrape le 2<sup>e</sup> (règle 6).` :
-      R.catchUp[pid] ? `${PB[pid].name} est à <b>${gap}</b> : il peut ajouter une 8<sup>e</sup> équipe, qu'il garde jusqu'à ce qu'il rattrape le 2<sup>e</sup> (règle 6).` :
+    help = has8 ? `${PB[pid].name} a déjà une 8<sup>e</sup> équipe. Dès qu'il égalise le 2<sup>e</sup>, il devra retirer une de ses équipes (règle 6).` :
+      R.catchUp[pid] ? `${PB[pid].name} est à <b>${gap}</b> : il peut ajouter une 8<sup>e</sup> équipe, qu'il garde jusqu'à ce qu'il égalise le 2<sup>e</sup> (règle 6).` :
       `Débloqué quand un joueur est à <b>−7 ou pire</b>, à partir de la semaine ${CONFIG.catchUp.fromWeek}. ${PB[pid].name} est à ${gap === 0 ? "égalité avec le meneur" : gap}${R.cur < CONFIG.catchUp.fromWeek ? ` (on est à la semaine ${R.cur})` : ""}.`;
     lock8 = has8 || !R.catchUp[pid];
   }
@@ -1182,9 +1196,10 @@ function renderManage(){
   $("#hist").innerHTML = items.length ? items.map(e => {
     const p = PB[e.player]; if (!p) return "";
     const wk = R.weeks[e.week];
-    const late = e.type === "drop" && wk?.firstKick && new Date(e.at) > wk.firstKick;
+    const late = (e.type === "drop" || e.type === "release") && wk?.firstKick && new Date(e.at) > wk.firstKick;
     const what = e.type === "drop" ? `droppe <b>${esc(tFull(e.team))}</b>` :
       e.type === "trade" ? `échange <b>${esc(tFull(e.team))}</b> contre <b>${esc(tFull(e.teamIn))}</b>${e.free ? " (rattrapage)" : ""}` :
+      e.type === "release" ? `retire <b>${esc(tFull(e.team))}</b> et retombe à 7 équipes (règle 6)` :
       `ajoute <b>${esc(tFull(e.team))}</b> comme 8<sup>e</sup> équipe`;
     return `<div class="h-item" style="--pc:${p.color}"><div><p><span style="color:${p.color};font-weight:700">${esc(p.name)}</span> ${what}</p>
       <small>Semaine ${e.week} · entré le ${esc(fmtShort.format(new Date(e.at)))}${late ? ` · <span class="late">après le premier match</span>` : ""}</small></div>
@@ -1205,6 +1220,10 @@ async function onSave(){
     const free = R.catchUp[pid];
     if (!free && R.tradesUsed[pid] >= CONFIG.tradesPerSeason) return toast(`${p.name} a déjà utilisé ses ${CONFIG.tradesPerSeason} échanges.`, true);
     entry = { type: "trade", week: w, player: pid, team, teamIn: tin, ...(free ? { free: true } : {}) }; msg = `${p.name} échange ${tFull(team)} contre ${tFull(tin)} (dès la semaine ${w})`;
+  } else if (R.cuts.find(c => c.pid === pid && !c.chosen)) {
+    const c = R.cuts.find(c => c.pid === pid && !c.chosen);
+    if (!c.roster8.includes(team)) return toast("Choisis une de ses équipes.", true);
+    entry = { type: "release", week: c.week, player: pid, team }; msg = `${p.name} retire ${tFull(team)} (dès la semaine ${c.week}, règle 6)`;
   } else {
     if (rosterAt(pid, W, DATA.entries).length > PB[pid].teams.length) return toast(`${p.name} a déjà une 8e équipe.`, true);
     if (!R.catchUp[pid]) return toast(`La 8e équipe se débloque seulement à −7 ou pire, à partir de la semaine ${CONFIG.catchUp.fromWeek}.`, true);
