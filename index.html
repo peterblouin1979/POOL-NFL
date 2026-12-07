@@ -160,6 +160,8 @@ section.block{display:grid;gap:18px;padding-block:44px 8px;min-width:0}
 .ch.won{color:var(--win);background:var(--win-soft);border-color:transparent}
 .ch.lost,.ch.z{opacity:.45}
 .ch.dr{border-style:dashed;background:transparent}
+.rules li.rule-new{background:rgba(244,184,64,.10);border:1px solid rgba(244,184,64,.35);border-radius:10px;padding:8px 10px;margin-top:6px}
+.rules .new-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#f4b840;color:#1a1300;font-size:.72em;font-weight:700;letter-spacing:.02em;vertical-align:1px}
 .ch.lv > b::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px;animation:blink 1.2s ease-in-out infinite}
 @keyframes blink{50%{opacity:.25}}
 .odds-help{margin-top:2px}
@@ -468,7 +470,7 @@ footer .wrap{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:1
         <li>Quand un joueur a des équipes en bye, les autres droppent le nombre d'équipes qu'il faut pour être à égalité. La page calcule le nombre de drops; le joueur choisit lesquels et doit les annoncer avant le premier match de la semaine (le jeudi).</li>
         <li>2 échanges chacun par saison.</li>
         <li>À partir de la 6<sup>e</sup> semaine, un joueur qui est à −7 ou pire peut échanger ses équipes sans limite jusqu'à ce qu'il revienne à −6. Il ajoute aussi une 8<sup>e</sup> équipe.</li>
-        <li><b>Nouveau (décembre 2026) :</b> dès qu'un joueur qui a une 8<sup>e</sup> équipe égalise le 2<sup>e</sup> (à la fin d'une semaine), il retombe à 7 équipes à partir de la semaine suivante. Il choisit laquelle de ses équipes il retire, avant le premier match; s'il ne choisit pas, c'est sa 8<sup>e</sup> équipe qui part. L'équipe retirée redevient libre. S'il retombe à −7 ou pire, il peut ajouter une 8<sup>e</sup> équipe de nouveau.</li>
+        <li class="rule-new"><b>Drop de la 8<sup>e</sup> équipe</b> <span class="new-tag">Nouveau · déc. 2026</span><br>Dès qu'un joueur qui a une 8<sup>e</sup> équipe égalise le 2<sup>e</sup> (à la fin d'une semaine), il retombe à 7 équipes à partir de la semaine suivante. Il choisit laquelle de ses équipes il retire, avant le premier match; s'il ne choisit pas, c'est sa 8<sup>e</sup> équipe qui part. L'équipe retirée redevient libre. S'il retombe à −7 ou pire, il peut ajouter une 8<sup>e</sup> équipe de nouveau.</li>
       </ol>
       <div class="money">
         <div><span class="eyebrow">Saison régulière</span><br><b>150 $</b> chacun · le gagnant empoche <b>450 $</b></div>
