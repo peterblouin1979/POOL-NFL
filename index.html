@@ -467,7 +467,8 @@ footer .wrap{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:1
         <li>Toutes les victoires comptent, jusqu'à un maximum de 5 points par semaine. Un match nul ne compte pas.</li>
         <li>Quand un joueur a des équipes en bye, les autres droppent le nombre d'équipes qu'il faut pour être à égalité. La page calcule le nombre de drops; le joueur choisit lesquels et doit les annoncer avant le premier match de la semaine (le jeudi).</li>
         <li>2 échanges chacun par saison.</li>
-        <li>À partir de la 6<sup>e</sup> semaine, un joueur qui est à −7 ou pire peut échanger ses équipes sans limite jusqu'à ce qu'il revienne à −6. Il ajoute aussi une 8<sup>e</sup> équipe jusqu'à la fin de la saison.</li>
+        <li>À partir de la 6<sup>e</sup> semaine, un joueur qui est à −7 ou pire peut échanger ses équipes sans limite jusqu'à ce qu'il revienne à −6. Il ajoute aussi une 8<sup>e</sup> équipe.</li>
+        <li><b>Nouveau (décembre 2026) :</b> dès qu'un joueur qui a une 8<sup>e</sup> équipe rattrape le 2<sup>e</sup> (même nombre de points ou plus, à la fin d'une semaine), il perd sa 8<sup>e</sup> équipe à partir de la semaine suivante. Elle redevient libre. S'il retombe à −7 ou pire, il peut en ajouter une autre.</li>
       </ol>
       <div class="money">
         <div><span class="eyebrow">Saison régulière</span><br><b>150 $</b> chacun · le gagnant empoche <b>450 $</b></div>
@@ -764,9 +765,13 @@ async function mutate(fn, message){
 
 /* ---------- Scoring ---------- */
 const byTime = (a, b) => (a.week - b.week) || String(a.at).localeCompare(String(b.at));
+// Règle 6 : la 8e équipe est retirée dès la semaine qui suit celle où son joueur a rattrapé le 2e.
+// CUTS[pid] = semaines à partir desquelles les 8e équipes ajoutées avant sont retirées (rempli par compute()).
+let CUTS = {};
+const isCut = (pid, e, w) => e.type === "add" && (CUTS[pid] || []).some(c => e.week < c && c <= w);
 function rosterAt(pid, w, entries){
   const r = [...PB[pid].teams];
-  entries.filter(e => e.player === pid && e.week <= w && (e.type === "trade" || e.type === "add")).sort(byTime).forEach(e => {
+  entries.filter(e => e.player === pid && e.week <= w && (e.type === "trade" || e.type === "add") && !isCut(pid, e, w)).sort(byTime).forEach(e => {
     if (e.type === "trade") { const i = r.indexOf(e.team); if (i >= 0) r[i] = e.teamIn; }
     else if (!r.includes(e.team)) r.push(e.team);
   });
@@ -777,8 +782,9 @@ function ownersAt(w, entries){ const o = {}; P.forEach(p => rosterAt(p.id, w, en
 let R = null; // computed state
 function compute(){
   const entries = DATA.entries;
-  const res = { weeks: [], cum: {}, pts: {}, totals: {} };
+  const res = { weeks: [], cum: {}, pts: {}, totals: {}, cuts: [] };
   const run = {};
+  CUTS = {};
   P.forEach(p => { res.cum[p.id] = []; res.pts[p.id] = []; run[p.id] = 0; });
   for (let w = 1; w <= W; w++) {
     const games = WEEKS[w] || [];
@@ -818,6 +824,15 @@ function compute(){
       res.cum[p.id].push(state === "pre" ? null : run[p.id]);
     });
     res.weeks[w] = { w, games, state, firstKick, per, gameOf };
+    // Règle 6 : un joueur avec une 8e équipe qui n'est plus seul dernier (égalité ou mieux avec le 2e) la perd dès la semaine suivante
+    if (state === "final") P.forEach(p => {
+      const extra = rosters[p.id].slice(PB[p.id].teams.length);
+      if (!extra.length) return;
+      const others = P.filter(q => q.id !== p.id), low = Math.min(...others.map(q => run[q.id]));
+      if (run[p.id] < low) return;
+      (CUTS[p.id] = CUTS[p.id] || []).push(w + 1);
+      res.cuts.push({ pid: p.id, week: w + 1, after: w, teams: extra, caught: others.filter(q => run[q.id] === low).map(q => q.id), pts: run[p.id] });
+    });
   }
   res.totals = run;
   let cur = 1; while (cur < W && res.weeks[cur].state === "final") cur++;
@@ -939,6 +954,9 @@ function renderWeek(){
           ${pr.drops.length ? `· ${done}` : ""} ${pr.missing ? `<span class="late">· ${pr.missing} à annoncer</span>` : "✓"}</div>`;
       }).join("")}<div class="help" style="margin-top:4px">En bye : ${esc(P.filter(q => wk.per[q.id].byes.length).map(q => `${q.name} (${wk.per[q.id].byes.map(tName).join(", ")})`).join(" · "))}</div></div></div></div>`;
   }
+  R.cuts.filter(c => c.week === wk.w).forEach(c => {
+    html += `<div class="notice calm"><div><b>Règle 6 :</b> ${esc(PB[c.pid].name)} a rattrapé ${esc(c.caught.map(id => PB[id].name).join(" et "))} à la fin de la semaine ${c.after} (${c.pts} points). Sa 8<sup>e</sup> équipe, ${c.teams.map(t => `${logo(t, "sm")} <b>${esc(tName(t))}</b>`).join(", ")}, ne compte plus à partir de cette semaine.</div></div>`;
+  });
   $("#wkNotice").innerHTML = html;
   // tally
   $("#tally").innerHTML = P.map(p => {
@@ -1043,7 +1061,7 @@ function renderHeat(){
     teams.sort((a, b) => gone(a) - gone(b));
     h += `<tr class="grp" style="--pc:${p.color}"><th colspan="${W + 2}">${esc(p.name)}</th></tr>`;
     teams.forEach(t => {
-      h += `<tr class="${gone(t) ? "gone" : ""}"><th><span class="th-in">${logo(t, "sm")}${esc(tName(t))}${gone(t) ? '<small class="gone-tag">échangée</small>' : ""}</span></th>`;
+      h += `<tr class="${gone(t) ? "gone" : ""}"><th><span class="th-in">${logo(t, "sm")}${esc(tName(t))}${gone(t) ? `<small class="gone-tag">${R.cuts.some(c => c.pid === p.id && c.teams.includes(t)) ? "retirée" : "échangée"}</small>` : ""}</span></th>`;
       for (let w = 1; w <= W; w++) {
         const wk = R.weeks[w], pr = wk.per[p.id];
         if (!pr.roster.includes(t)) { h += `<td class="na"></td>`; continue; }
@@ -1140,8 +1158,8 @@ function refreshForm(){
     fillSelect($("#fTeam"), freeTeams(w).map(t => [t, tFull(t)]), true);
     const has8 = rosterAt(pid, W, DATA.entries).length > PB[pid].teams.length;
     const gap = R.standings.find(s => s.p.id === pid).gap;
-    help = has8 ? `${PB[pid].name} a déjà une 8<sup>e</sup> équipe.` :
-      R.catchUp[pid] ? `${PB[pid].name} est à <b>${gap}</b> : il peut ajouter une 8<sup>e</sup> équipe, qu'il garde jusqu'à la fin de la saison.` :
+    help = has8 ? `${PB[pid].name} a déjà une 8<sup>e</sup> équipe. Il la perd dès qu'il rattrape le 2<sup>e</sup> (règle 6).` :
+      R.catchUp[pid] ? `${PB[pid].name} est à <b>${gap}</b> : il peut ajouter une 8<sup>e</sup> équipe, qu'il garde jusqu'à ce qu'il rattrape le 2<sup>e</sup> (règle 6).` :
       `Débloqué quand un joueur est à <b>−7 ou pire</b>, à partir de la semaine ${CONFIG.catchUp.fromWeek}. ${PB[pid].name} est à ${gap === 0 ? "égalité avec le meneur" : gap}${R.cur < CONFIG.catchUp.fromWeek ? ` (on est à la semaine ${R.cur})` : ""}.`;
     lock8 = has8 || !R.catchUp[pid];
   }
