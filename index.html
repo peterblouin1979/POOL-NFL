@@ -212,6 +212,8 @@ section.block{display:grid;gap:18px;padding-block:44px 8px;min-width:0}
 .heat thead th{color:var(--muted);font-weight:600;padding:6px 2px}
 .heat tbody th{text-align:left;position:sticky;left:0;background:var(--panel);padding:2px 10px 2px 6px;font-weight:600;z-index:1}
 .heat tbody th .th-in{display:flex;align-items:center;gap:8px}
+.heat tbody th .tn{display:flex;flex-direction:column;line-height:1.1}
+.heat tbody th .tn small{font-size:.62rem;font-weight:500;color:var(--muted)}
 .heat .grp th{padding:14px 6px 4px;font:900 1.15rem/1 var(--display);text-transform:uppercase;color:var(--pc)}
 .heat td{width:40px;min-width:36px;height:30px;border-radius:5px;background:var(--bg-2);color:var(--faint);font-weight:700}
 .heat td.w{background:var(--win-soft);color:var(--win)}
@@ -1073,7 +1075,7 @@ function renderHeat(){
     teams.sort((a, b) => gone(a) - gone(b));
     h += `<tr class="grp" style="--pc:${p.color}"><th colspan="${W + 2}">${esc(p.name)}</th></tr>`;
     teams.forEach(t => {
-      h += `<tr class="${gone(t) ? "gone" : ""}"><th><span class="th-in">${logo(t, "sm")}${esc(tName(t))}${gone(t) ? `<small class="gone-tag">${R.cuts.some(c => c.pid === p.id && c.team === t) ? "retirée" : "échangée"}</small>` : ""}</span></th>`;
+      h += `<tr class="${gone(t) ? "gone" : ""}"><th><span class="th-in">${logo(t, "sm")}<span class="tn"><small>${esc(TEAMS[t]?.loc || "")}</small>${esc(tName(t))}</span>${gone(t) ? `<small class="gone-tag">${R.cuts.some(c => c.pid === p.id && c.team === t) ? "retirée" : "échangée"}</small>` : ""}</span></th>`;
       for (let w = 1; w <= W; w++) {
         const wk = R.weeks[w], pr = wk.per[p.id];
         if (!pr.roster.includes(t)) { h += `<td class="na"></td>`; continue; }
