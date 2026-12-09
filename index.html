@@ -184,6 +184,11 @@ section.block{display:grid;gap:18px;padding-block:44px 8px;min-width:0}
 .g-row.lose .g-name,.g-row.lose .g-sc{color:var(--faint)}
 .g-rec{font-size:.78em;font-weight:500;color:var(--muted);margin-left:6px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .g-row.win .g-sc{color:var(--ink)}
+.g-home{display:inline-flex;align-items:center;gap:3px;margin-left:7px;padding:2px 6px 2px 5px;border-radius:999px;background:rgba(244,184,64,.12);color:#f4c35a;font:700 .6rem/1 var(--body);text-transform:uppercase;letter-spacing:.06em;vertical-align:2px}
+.g-home svg{width:11px;height:11px;fill:currentColor}
+.home-legend{margin:0 0 10px;font-size:.8rem;color:var(--muted)}
+.home-legend .g-home{margin:0 4px 0 0}
+@media (max-width:420px){.g-row .g-home span{display:none}.g-row .g-home{padding:2px 4px;margin-left:5px}}
 .g-sc{font:800 1.3rem/1 var(--display);min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}
 .own{font:700 .68rem/1 var(--body);text-transform:uppercase;letter-spacing:.06em;padding:4px 7px;border-radius:999px;color:var(--pc);background:color-mix(in srgb,var(--pc) 16%,transparent);white-space:nowrap}
 .own.dropped{text-decoration:line-through;opacity:.6}
@@ -384,6 +389,7 @@ footer .wrap{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:1
     <div id="wkNotice"></div>
     <div class="tally" id="tally"></div>
     <p class="help odds-help"><span class="dot g"></span> devrait gagner (60 % et plus) · <span class="dot o"></span> serré (40 à 60 %) · <span class="dot r"></span> défaite prévue (moins de 40 %). Avant le match : cotes des parieurs ; pendant le match : probabilité en direct d'ESPN.</p>
+    <p class="home-legend"><small class="g-home"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 1 7.4l1 1.2 1-.8V14h4v-4h2v4h4V7.8l1 .8 1-1.2z"/></svg><span>maison</span></small> = l'équipe joue à la maison</p>
     <div class="days" id="days"></div>
   </section>
 
@@ -573,6 +579,7 @@ const TEAMS = {};
 for (const [a, v] of Object.entries(SNAPSHOT.teams)) TEAMS[a] = { loc: v[0], name: v[1], color: "#" + v[2], alt: "#" + v[3] };
 Object.assign(TEAMS, ls.get(KEY("teams")) || {});
 const tName = (a) => TEAMS[a]?.name || a;
+const HOUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 1 7.4l1 1.2 1-.8V14h4v-4h2v4h4V7.8l1 .8 1-1.2z"/></svg>';
 const tFull = (a) => TEAMS[a] ? `${TEAMS[a].loc} ${TEAMS[a].name}` : a;
 const ALL = () => Object.keys(TEAMS).sort((a, b) => tFull(a).localeCompare(tFull(b)));
 function logo(a, size){
@@ -1041,12 +1048,12 @@ function renderWeek(){
     const duel = owners[g.away.t] && owners[g.home.t] && owners[g.away.t] !== owners[g.home.t];
     const meta = g.state === "in" ? `<span class="lv">${esc(g.detail || "En cours")}</span>` :
       g.state === "post" ? "<span>Final</span>" : g.state === "off" ? "<span>Reporté</span>" : `<span>${esc(fmtTime.format(g.date))}</span>`;
-    const row = (me, op) => {
+    const row = (me, op, home) => {
       const cls = g.state === "post" ? (me.win ? "win" : op.win ? "lose" : "") : "";
       const rc = recs[me.t], rtxt = rc ? `${rc.w}-${rc.l}${rc.t ? "-" + rc.t : ""}` : "";
-      return `<div class="g-row ${cls}">${logo(me.t)}<span class="g-name">${esc(tName(me.t))}${rtxt ? ` <small class="g-rec" title="Fiche victoires-défaites">${rtxt}</small>` : ""}</span>${ownerChip(me.t, wk)}<span class="g-sc">${g.state === "pre" ? "" : me.s}</span></div>`;
+      return `<div class="g-row ${cls}">${logo(me.t)}<span class="g-name">${esc(tName(me.t))}${rtxt ? ` <small class="g-rec" title="Fiche victoires-défaites">${rtxt}</small>` : ""}${home ? `<small class="g-home" title="Joue à la maison">${HOUSE}<span>maison</span></small>` : ""}</span>${ownerChip(me.t, wk)}<span class="g-sc">${g.state === "pre" ? "" : me.s}</span></div>`;
     };
-    return `<div class="game ${g.state === "in" ? "in" : ""} ${duel ? "duel" : ""}"><div class="g-meta">${meta}<span>${duel ? "Duel du pool" : esc(g.tv)}</span></div>${row(g.away, g.home)}${row(g.home, g.away)}</div>`;
+    return `<div class="game ${g.state === "in" ? "in" : ""} ${duel ? "duel" : ""}"><div class="g-meta">${meta}<span>${duel ? "Duel du pool" : esc(g.tv)}</span></div>${row(g.away, g.home, false)}${row(g.home, g.away, true)}</div>`;
   }).join("")}</div></div>`).join("");
 }
 
