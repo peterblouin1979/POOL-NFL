@@ -186,6 +186,53 @@ section.block{display:grid;gap:18px;padding-block:44px 8px;min-width:0}
 .g-row.win .g-sc{color:var(--ink)}
 .g-home{display:inline-flex;align-items:center;gap:3px;margin-left:7px;padding:2px 6px 2px 5px;border-radius:999px;background:rgba(244,184,64,.12);color:#f4c35a;font:700 .6rem/1 var(--body);text-transform:uppercase;letter-spacing:.06em;vertical-align:2px}
 .g-home svg{width:11px;height:11px;fill:currentColor}
+/* Fiche de match / d'équipe */
+.heat td[data-g],.heat th[data-team],.game[data-g]{cursor:pointer}
+.heat td[data-g]:hover{outline:2px solid var(--line-2);outline-offset:-2px}
+.heat th[data-team]:hover .tn{text-decoration:underline;text-underline-offset:3px}
+.gdlg{width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 30px);padding:18px 16px 20px;border:1px solid var(--line-2);border-radius:14px;background:var(--panel);color:var(--ink);font-family:var(--body);overflow:auto}
+.gdlg::backdrop{background:rgba(3,6,12,.72)}
+.gd-x{position:sticky;top:0;float:right;margin:-6px -4px 0 8px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink);font-size:1.3rem;line-height:1;cursor:pointer;z-index:1}
+.gd-top{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.gd-top .lv{color:var(--live)}
+.gd-sc{display:grid;gap:8px;margin-bottom:6px}
+.gd-t{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--panel-2)}
+.gd-t.me{box-shadow:inset 3px 0 0 var(--amber)}
+.gd-t .nm{line-height:1.15;min-width:0}
+.gd-t .nm small{display:block;font-size:.7rem;color:var(--muted)}
+.gd-t .nm b{font-weight:700}
+.gd-t .nm small.g-rec{display:inline;margin:0 6px}
+.gd-t .nm small.g-home{display:inline-flex;margin:0 6px 0 0;color:#f4c35a}
+.gd-tb sup,.gd-pl sup{text-transform:none}
+.gd-t .nm .own{display:inline-block;margin-top:4px}
+.gd-t .pts{font:800 1.9rem/1 var(--display);font-variant-numeric:tabular-nums}
+.gd-t.lose .pts,.gd-t.lose .nm b{color:var(--faint)}
+.gd-res{display:inline-block;margin:4px 0 0;font-weight:700}
+.gd-res.w{color:var(--win)} .gd-res.l{color:var(--loss)}
+.gdlg h4{margin:18px 0 8px;font:700 .78rem/1 var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--amber)}
+.gd-tb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem}
+.gd-tb th,.gd-tb td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}
+.gd-tb th:first-child,.gd-tb td:first-child{text-align:left;color:var(--muted);font-weight:500}
+.gd-tb thead th{font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.gd-tb td.bad{color:#ff8a8d;font-weight:700}
+.gd-tb td small{display:block;font-size:.68rem;color:var(--muted);font-weight:500}
+.gd-pl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.gd-pl li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:.86rem;padding:6px 8px;border-radius:8px;background:var(--panel-2)}
+.gd-pl .q{font-size:.7rem;color:var(--muted);white-space:nowrap}
+.gd-pl .k{font:700 .64rem/1 var(--body);text-transform:uppercase;letter-spacing:.05em;padding:3px 6px;border-radius:99px;background:var(--amber-soft);color:var(--amber);white-space:nowrap}
+.gd-pl .sc{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gd-note{color:var(--muted);font-size:.85rem}
+.gd-sea{width:100%;border-collapse:collapse;font-size:.9rem}
+.gd-sea td{padding:8px 6px;border-bottom:1px solid var(--line)}
+.gd-sea tr[data-g]{cursor:pointer}
+.gd-sea tr[data-g]:hover td{background:var(--panel-2)}
+.gd-sea .wk{color:var(--muted);width:2.2em}
+.gd-sea .op{display:flex;align-items:center;gap:8px}
+.gd-sea .op i{font-style:normal;color:var(--muted);font-size:.8rem;width:1.6em}
+.gd-sea .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gd-sea .r b{display:inline-block;width:1.4em;text-align:center;border-radius:5px;margin-right:6px}
+.gd-sea .r b.w{background:var(--win-soft);color:var(--win)} .gd-sea .r b.l{background:var(--loss-soft);color:#ff8a8d} .gd-sea .r b.t{background:var(--panel-2);color:var(--muted)}
+.gd-sea tr.bye td{color:var(--faint)}
 .home-legend{margin:0 0 10px;font-size:.8rem;color:var(--muted)}
 .home-legend .g-home{margin:0 4px 0 0}
 @media (max-width:420px){.g-row .g-home span{display:none}.g-row .g-home{padding:2px 4px;margin-left:5px}}
@@ -493,6 +540,10 @@ footer .wrap{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:1
   </section>
 </main>
 
+<dialog class="gdlg" id="gameDlg" aria-label="Fiche du match">
+  <button class="gd-x" id="gameDlgX" aria-label="Fermer">×</button>
+  <div id="gameDlgBody"></div>
+</dialog>
 <div class="steve" id="steve" hidden role="dialog" aria-label="Lâche pas mon Steve">
   <figure class="steve-in">
     <img src="steve.jpg?v=2" alt="Photo souvenir">
@@ -1053,7 +1104,7 @@ function renderWeek(){
       const rc = recs[me.t], rtxt = rc ? `${rc.w}-${rc.l}${rc.t ? "-" + rc.t : ""}` : "";
       return `<div class="g-row ${cls}">${logo(me.t)}<span class="g-name">${esc(tName(me.t))}${rtxt ? ` <small class="g-rec" title="Fiche victoires-défaites">${rtxt}</small>` : ""}${home ? `<small class="g-home" title="Joue à la maison">${HOUSE}<span>maison</span></small>` : ""}</span>${ownerChip(me.t, wk)}<span class="g-sc">${g.state === "pre" ? "" : me.s}</span></div>`;
     };
-    return `<div class="game ${g.state === "in" ? "in" : ""} ${duel ? "duel" : ""}"><div class="g-meta">${meta}<span>${duel ? "Duel du pool" : esc(g.tv)}</span></div>${row(g.away, g.home, false)}${row(g.home, g.away, true)}</div>`;
+    return `<div class="game ${g.state === "in" ? "in" : ""} ${duel ? "duel" : ""}" data-g="${g.id}"><div class="g-meta">${meta}<span>${duel ? "Duel du pool" : esc(g.tv)}</span></div>${row(g.away, g.home, false)}${row(g.home, g.away, true)}</div>`;
   }).join("")}</div></div>`).join("");
 }
 
@@ -1082,7 +1133,7 @@ function renderHeat(){
     teams.sort((a, b) => gone(a) - gone(b));
     h += `<tr class="grp" style="--pc:${p.color}"><th colspan="${W + 2}">${esc(p.name)}</th></tr>`;
     teams.forEach(t => {
-      h += `<tr class="${gone(t) ? "gone" : ""}"><th><span class="th-in">${logo(t, "sm")}<span class="tn"><small>${esc(TEAMS[t]?.loc || "")}</small>${esc(tName(t))}</span>${gone(t) ? `<small class="gone-tag">${R.cuts.some(c => c.pid === p.id && c.team === t) ? "retirée" : "échangée"}</small>` : ""}</span></th>`;
+      h += `<tr class="${gone(t) ? "gone" : ""}"><th data-team="${t}" title="Voir la saison des ${esc(tName(t))}"><span class="th-in">${logo(t, "sm")}<span class="tn"><small>${esc(TEAMS[t]?.loc || "")}</small>${esc(tName(t))}</span>${gone(t) ? `<small class="gone-tag">${R.cuts.some(c => c.pid === p.id && c.team === t) ? "retirée" : "échangée"}</small>` : ""}</span></th>`;
       for (let w = 1; w <= W; w++) {
         const wk = R.weeks[w], pr = wk.per[p.id];
         if (!pr.roster.includes(t)) { h += `<td class="na"></td>`; continue; }
@@ -1096,15 +1147,123 @@ function renderHeat(){
           const ot = g.away.t === t ? g.home.t : g.away.t, rc = R.rec[ot] || { w: 0, l: 0, t: 0 };
           const rtxt = `${rc.w}-${rc.l}${rc.t ? "-" + rc.t : ""}`, n = rc.w + rc.l + rc.t, pct = n ? (rc.w + rc.t / 2) / n : .5;
           const tone = !n ? "" : pct > .5 ? "hi" : pct < .5 ? "lo" : "";
-          h += `<td class="pre" title="${esc(tName(t))} · semaine ${w} · ${esc(opp)} · fiche des ${esc(tName(ot))} : ${rtxt}">${esc(opp)}<small class="${tone}">${rtxt}</small></td>`;
+          h += `<td class="pre" data-g="${g.id}" data-t="${t}" title="${esc(tName(t))} · semaine ${w} · ${esc(opp)} · fiche des ${esc(tName(ot))} : ${rtxt}">${esc(opp)}<small class="${tone}">${rtxt}</small></td>`;
           continue;
         }
-        h += `<td class="${c}" title="${esc(tName(t))} · semaine ${w}${opp ? " · " + opp : ""}">${esc(txt)}</td>`;
+        h += `<td class="${c}"${g ? ` data-g="${g.id}" data-t="${t}"` : ""} title="${esc(tName(t))} · semaine ${w}${opp ? " · " + opp : ""}${g ? " · touche pour la fiche du match" : ""}">${esc(txt)}</td>`;
       }
       h += `<td class="sum">${R.teamWins[p.id][t] || 0}</td></tr>`;
     });
   });
   $("#heat").innerHTML = h + "</tbody>";
+}
+
+/* ---------- Fiche de match et saison d'une équipe (clic dans le tableau ou sur un match) ---------- */
+const SUMS = {};
+async function fetchSummary(id){
+  const c = SUMS[id];
+  if (c && (c.final || Date.now() - c.at < 45e3)) return c.data;
+  const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=${id}&_=${Date.now()}`, { cache: "no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const d = await r.json();
+  SUMS[id] = { at: Date.now(), final: !!d.header?.competitions?.[0]?.status?.type?.completed, data: d };
+  return d;
+}
+const findGame = (id) => { for (let w = 1; w <= W; w++) { const g = R.weeks[w]?.games.find(x => String(x.id) === String(id)); if (g) return g; } return null; };
+function openDlg(html, key){
+  const d = $("#gameDlg"), b = $("#gameDlgBody");
+  b.innerHTML = html; b.dataset.key = key;
+  if (!d.open) d.showModal();
+}
+const recTxt = (t) => { const r = R.rec[t]; return r ? `${r.w}-${r.l}${r.t ? "-" + r.t : ""}` : ""; };
+function gameHead(g, focus){
+  const wk = R.weeks[g.week];
+  const when = g.state === "in" ? `<b class="lv">${esc(g.detail || "En cours")}</b>` : g.state === "post" ? "Final" : esc(fmtShort.format(g.date));
+  const team = (me, op, home) => {
+    const cls = g.state === "post" ? (me.win ? "win" : op.win ? "lose" : "") : "";
+    return `<div class="gd-t ${cls} ${me.t === focus ? "me" : ""}">${logo(me.t)}<span class="nm"><small>${esc(TEAMS[me.t]?.loc || "")}</small><b>${esc(tName(me.t))}</b><small class="g-rec">${recTxt(me.t)}</small>${home ? `<small class="g-home" title="Joue à la maison">${HOUSE}<span>maison</span></small>` : ""}${wk ? ownerChip(me.t, wk) : ""}</span><span class="pts">${g.state === "pre" ? "" : me.s}</span></div>`;
+  };
+  let res = "";
+  if (focus && g.state === "post") {
+    const me = g.away.t === focus ? g.away : g.home, op = me === g.away ? g.home : g.away;
+    res = me.win ? `<span class="gd-res w">Victoire des ${esc(tName(focus))} contre les ${esc(tName(op.t))}</span>` : op.win ? `<span class="gd-res l">Défaite des ${esc(tName(focus))} contre les ${esc(tName(op.t))}</span>` : `<span class="gd-res">Match nul</span>`;
+  }
+  return `<div class="gd-top">Semaine ${g.week} · ${esc(fmtRange.format(g.date))} · ${when}</div><div class="gd-sc">${team(g.away, g.home, false)}${team(g.home, g.away, true)}</div>${res}`;
+}
+const PLAY_FR = { TD: "Touché", FG: "Placement", SF: "Sûreté", XP: "Transf.", "2PT": "2 points", PAT: "Transf." };
+function gameBody(d, g){
+  const hc = d.header?.competitions?.[0] || {};
+  const cs = hc.competitors || [], A = cs.find(c => c.homeAway === "away"), H = cs.find(c => c.homeAway === "home");
+  const ab = [g.away.t, g.home.t];
+  const stat = (t, name) => (d.boxscore?.teams || []).find(x => x.team?.abbreviation === t)?.statistics?.find(s => s.name === name)?.displayValue;
+  let out = "";
+  // pointage par quart
+  if (A?.linescores?.length) {
+    const n = Math.max(A.linescores.length, H?.linescores?.length || 0);
+    const hd = Array.from({ length: n }, (_, i) => `<th>${i === 0 ? "1<sup>er</sup>" : i < 4 ? i + 1 + "<sup>e</sup>" : "Prol."}</th>`).join("");
+    const ln = (c, t) => `<tr><td>${esc(tName(t))}</td>${Array.from({ length: n }, (_, i) => `<td>${esc(c?.linescores?.[i]?.displayValue ?? "–")}</td>`).join("")}<td><b>${esc(c?.score ?? "")}</b></td></tr>`;
+    out += `<h4>Pointage par quart</h4><table class="gd-tb"><thead><tr><th></th>${hd}<th>Total</th></tr></thead><tbody>${ln(A, g.away.t)}${ln(H, g.home.t)}</tbody></table>`;
+  }
+  // les erreurs
+  if ((d.boxscore?.teams || []).length) {
+    const num = (v) => parseFloat(v) || 0;
+    const worse = (vals, lowGood = true) => { const [a, h] = vals.map(num); return a === h ? ["", ""] : (lowGood ? a > h : a < h) ? ["bad", ""] : ["", "bad"]; };
+    const row = (label, f, lowGood = true) => { const v = ab.map(f); const c = worse(v.map(x => x[0]), lowGood); return `<tr><td>${label}</td>${v.map((x, i) => `<td class="${c[i]}">${x[1]}</td>`).join("")}</tr>`; };
+    const to = (t) => { const tov = stat(t, "turnovers") || "0", it = stat(t, "interceptions") || "0", fl = stat(t, "fumblesLost") || "0"; return [tov, `${tov}<small>${it} int. · ${fl} échappé${num(fl) > 1 ? "s" : ""}</small>`]; };
+    const pen = (t) => { const [n, y] = String(stat(t, "totalPenaltiesYards") || "0-0").split("-"); return [n, `${n}<small>${y || 0} verges</small>`]; };
+    const sack = (t) => { const [n, y] = String(stat(t, "sacksYardsLost") || "0-0").split("-"); return [n, `${n}<small>−${y || 0} verges</small>`]; };
+    const third = (t) => { const [m, a] = String(stat(t, "thirdDownEff") || "0-0").split("-"); return [a ? m / a : 0, `${m} sur ${a || 0}`]; };
+    out += `<h4>Les erreurs</h4><table class="gd-tb"><thead><tr><th></th><th>${esc(tName(g.away.t))}</th><th>${esc(tName(g.home.t))}</th></tr></thead><tbody>
+      ${row("Revirements", to)}${row("Pénalités", pen)}${row("Sacs subis", sack)}${row("3<sup>e</sup> essais réussis", third, false)}</tbody></table>`;
+    const yd = (name) => (t) => { const v = stat(t, name) || "0"; return [v, v]; };
+    out += `<h4>Les statistiques</h4><table class="gd-tb"><thead><tr><th></th><th>${esc(tName(g.away.t))}</th><th>${esc(tName(g.home.t))}</th></tr></thead><tbody>
+      ${row("Verges totales", yd("totalYards"), false)}${row("Par la passe", yd("netPassingYards"), false)}${row("Au sol", yd("rushingYards"), false)}${row("Premiers essais", yd("firstDowns"), false)}
+      <tr><td>Possession</td>${ab.map(t => `<td>${esc(stat(t, "possessionTime") || "–")}</td>`).join("")}</tr></tbody></table>`;
+  }
+  // les points
+  const sp = d.scoringPlays || [];
+  if (sp.length) {
+    out += `<h4>Les points</h4><ul class="gd-pl">${sp.map(x => {
+      const t = x.team?.abbreviation, k = x.type?.abbreviation || "";
+      const pn = x.period?.number || 0, q = pn > 4 ? "Prol." : pn === 1 ? "1<sup>er</sup>" : `${pn}<sup>e</sup>`;
+      return `<li><span class="q">${q} · ${esc(x.clock?.displayValue || "")}</span>${t ? logo(t, "sm") : ""}<span><span class="k">${esc(PLAY_FR[k] || x.type?.text || k)}</span> ${esc(x.text || "")}</span><span class="sc">${x.awayScore}-${x.homeScore}</span></li>`;
+    }).join("")}</ul><p class="gd-note">Pointage : ${esc(tName(g.away.t))} – ${esc(tName(g.home.t))}. Descriptions des jeux en anglais, telles que fournies par ESPN.</p>`;
+  } else if (g.state !== "pre") out += `<p class="gd-note">Aucun point marqué pour l'instant.</p>`;
+  return out;
+}
+async function showGame(id, focus){
+  const g = findGame(id); if (!g) return;
+  const key = "g" + id, head = gameHead(g, focus);
+  if (g.state === "pre") {
+    const ph = g.pHome;
+    const odds = ph == null ? `<p class="gd-note">Les cotes ne sont pas encore publiées.</p>` :
+      `<h4>Chances de gagner (parieurs)</h4><table class="gd-tb"><tbody><tr><td>${esc(tName(g.away.t))}</td><td>${Math.round((1 - ph) * 100)} %</td></tr><tr><td>${esc(tName(g.home.t))}</td><td>${Math.round(ph * 100)} %</td></tr></tbody></table>`;
+    return openDlg(head + odds, key);
+  }
+  openDlg(head + `<p class="gd-note gd-load">Chargement des détails du match…</p>`, key);
+  try {
+    const d = await fetchSummary(id);
+    if ($("#gameDlgBody").dataset.key === key) openDlg(head + gameBody(d, g), key);
+  } catch (e) {
+    const l = document.querySelector("#gameDlgBody .gd-load");
+    if (l && $("#gameDlgBody").dataset.key === key) l.textContent = "Les détails ne sont pas disponibles pour l'instant (ESPN ne répond pas). Réessaie dans un moment.";
+  }
+}
+function showTeam(t){
+  let rows = "";
+  for (let w = 1; w <= W; w++) {
+    const g = R.weeks[w]?.gameOf?.[t];
+    if (!g) { rows += `<tr class="bye"><td class="wk">${w}</td><td colspan="2">Semaine de congé (bye)</td></tr>`; continue; }
+    const home = g.home.t === t, me = home ? g.home : g.away, op = home ? g.away : g.home;
+    let r;
+    if (g.state === "post") { const k = me.win ? "w" : op.win ? "l" : "t"; r = `<b class="${k}">${k === "w" ? "V" : k === "l" ? "D" : "N"}</b>${me.s}-${op.s}`; }
+    else if (g.state === "in") r = `<span style="color:var(--live)">En cours ${me.s}-${op.s}</span>`;
+    else r = `<span style="color:var(--muted)">${esc(fmtRange.format(g.date))}</span>`;
+    rows += `<tr data-g="${g.id}"><td class="wk">${w}</td><td><span class="op"><i>${home ? "vs" : "@"}</i>${logo(op.t, "sm")}${esc(tName(op.t))}</span></td><td class="r">${r}</td></tr>`;
+  }
+  const head = `<div class="gd-top">Saison 2026</div><div class="gd-sc"><div class="gd-t me">${logo(t)}<span class="nm"><small>${esc(TEAMS[t]?.loc || "")}</small><b>${esc(tName(t))}</b><small class="g-rec">${recTxt(t)}</small>${R.weeks[R.cur] ? ownerChip(t, R.weeks[R.cur]) : ""}</span><span></span></div></div>`;
+  openDlg(head + `<h4>Tous ses matchs</h4><table class="gd-sea"><tbody>${rows}</tbody></table><p class="gd-note">Touche un match pour voir le pointage, les erreurs et les points.</p>`, "t" + t);
+  $("#gameDlgBody").dataset.team = t;
 }
 
 /* ---------- Render: bets ---------- */
@@ -1316,6 +1475,14 @@ function init(){
     if (KIND === "add") showSteve();
   });
   $("#steve").onclick = hideSteve;
+  $("#heat").addEventListener("click", (ev) => {
+    const c = ev.target.closest("td[data-g]"); if (c) return showGame(c.dataset.g, c.dataset.t);
+    const th = ev.target.closest("th[data-team]"); if (th) showTeam(th.dataset.team);
+  });
+  $("#days").addEventListener("click", (ev) => { const c = ev.target.closest(".game[data-g]"); if (c) showGame(c.dataset.g); });
+  $("#gameDlgBody").addEventListener("click", (ev) => { const r = ev.target.closest("tr[data-g]"); if (r) showGame(r.dataset.g, $("#gameDlgBody").dataset.team); });
+  $("#gameDlgX").onclick = () => $("#gameDlg").close();
+  $("#gameDlg").addEventListener("click", (ev) => { if (ev.target === $("#gameDlg")) $("#gameDlg").close(); });
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") hideSteve(); });
   $("#fWeek").onchange = refreshForm; $("#fPlayer").onchange = refreshForm;
   $("#saveBtn").onclick = onSave;
