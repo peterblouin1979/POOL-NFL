@@ -240,6 +240,14 @@
       "team": "NYJ",
       "id": "mxi3q2atbiby",
       "at": "2026-12-10T22:01:13.256Z"
+    },
+    {
+      "type": "drop",
+      "week": 14,
+      "player": "steve",
+      "team": "LAR",
+      "id": "mxi3qb917u6y",
+      "at": "2026-12-10T22:01:24.853Z"
     }
   ]
 }
