@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Programme du loup</title>
+<title>Programme muscu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap">
@@ -98,10 +98,9 @@ svg .cab{stroke:var(--rig2);stroke-width:2}
 <div class="wrap">
   <div class="top">
     <a class="back" href="index.html">&larr; Retour au pool</a>
-    <span class="src">D'après un reel de lobo.maromba_</span>
   </div>
-  <h1>Programme <span>du loup</span></h1>
-  <p class="sub">Six jours d'entraînement pour la prise de masse, chaque muscle travaillé environ deux fois par semaine. Quatre séries de 8 à 10 répétitions pour chaque exercice.</p>
+  <h1>Programme <span>muscu</span></h1>
+  <p class="sub">Cinq jours d'entraînement pour la prise de masse, chaque muscle travaillé environ deux fois par semaine. Quatre séries de 8 à 10 répétitions pour chaque exercice.</p>
   <div class="week" id="week" role="tablist" aria-label="Jours de la semaine"></div>
   <section id="dayview" aria-live="polite"></section>
   <section class="tips">
@@ -115,7 +114,7 @@ svg .cab{stroke:var(--rig2);stroke-width:2}
       <li><b>Douleur articulaire.</b> Ce n'est pas de la fatigue musculaire : change d'exercice et consulte au besoin.</li>
     </ul>
   </section>
-  <p class="foot">Les exercices précis ont été choisis pour respecter la répartition du reel. Tes charges et tes cases « Fait » restent sur ce téléphone.</p>
+  <p class="foot">Tes charges et tes cases « Fait » restent sur ce téléphone.</p>
 </div>
 <script>
 {
@@ -145,6 +144,8 @@ const ILL={
  pullup:{nf:1,st:'<path d="M56 14H152" style="stroke-width:5"/><path d="M60 14V2M148 14V2"/>',a:{h:[104,48],s:[104,64],e:[105,40],w:[106,16],p:[100,98],k:[104,118],f:[92,134]},b:{h:[106,28],s:[100,46],e:[92,30],p:[96,80],k:[102,102],f:[90,116]}},
  fly:{st:BENCH,a:{...BB,e:[60,98],w:[62,110]},b:{e:[66,60],w:[66,38]}},
  bulgarian:{st:'<rect x="26" y="86" width="42" height="7" rx="3"/><path d="M34 93V128M60 93V128"/>',a:{h:[100,20],s:[98,36],p:[96,70],k:[112,96],f:[118,128],k2:[78,98],f2:[56,84],e:[98,60],w:[100,84]},b:{h:[96,42],s:[94,58],p:[90,92],k:[120,100],k2:[70,112],e:[94,82],w:[96,106]}},
+ rot:{st:'<rect x="70" y="98" width="50" height="7" rx="3"/><path d="M80 105V128M110 105V128"/>',a:{h:[122,46],s:[112,60],p:[94,94],k:[124,94],f:[128,126],e:[116,86],w:[141,88],z:[141,62]},b:{z:[166,92]}},
+ shrug:{a:{h:[98,22],s:[98,42],p:[98,74],k:[100,100],f:[98,128],e:[99,66],w:[100,90]},b:{s:[98,33],e:[99,57],w:[100,81]}},
  row:{a:{...BO,e:[126,76],w:[126,102]},b:{e:[106,42],w:[114,68]}},
  birds:{a:{...BO,e:[126,78],w:[128,102]},b:{e:[124,40],w:[124,28]}},
  cablerow:{st:'<rect x="58" y="110" width="44" height="6" rx="3"/><rect x="138" y="88" width="6" height="32" rx="2"/><rect x="154" y="60" width="8" height="68" rx="3"/><circle cx="150" cy="108" r="6"/>',cable:[150,108],a:{h:[84,52],s:[82,68],p:[78,104],k:[108,88],f:[136,104],e:[104,80],w:[128,90]},b:{e:[62,86],w:[92,90]}},
@@ -174,7 +175,8 @@ const DAYS=[
   ['Curl barre','Biceps','curl','bar'],
   ['Curl marteau','Biceps','curl','db'],
   ['Oiseau','Arrière d\'épaule','birds','db','Avec haltères, penché, ou à la machine.'],
-  ['Curl poignets','Avant-bras','wrist','db']]},
+  ['Curl poignets','Avant-bras','wrist','db'],
+  ['Rotation des avant-bras','Avant-bras','rot','',"Tiens une haltère par un bout (ou un marteau), l'avant-bras appuyé sur la cuisse. Tourne lentement la paume vers le haut, puis vers le bas. Charge légère, de chaque côté."]]},
  {id:'mercredi',nm:'Mercredi',ab:'Mer',foc:'Jambes',mus:'Focus quadriceps, plus ischios, mollets et abdos',c:'--legs',ex:[
   ['Squat','Quadriceps','squat','bar'],
   ['Fentes bulgares haltères','Quadriceps','bulgarian','db','Pied arrière sur le banc. Fais tes 8-10 répétitions de chaque côté.'],
@@ -183,13 +185,7 @@ const DAYS=[
   ['Mollets debout','Mollets','calf','db','Beaucoup préfèrent 12 à 15 répétitions ici.'],
   ['Crunch à la poulie','Abdos','cablecrunch','handle','Ou 12 à 15 répétitions.']]},
  {id:'jeudi',nm:'Jeudi',ab:'Jeu',foc:'Repos',mus:'Repos complet',c:'--rest',ex:[]},
- {id:'vendredi',nm:'Vendredi',ab:'Ven',foc:'Haut du corps',mus:'Pectoraux, dos et épaules',c:'--upper',ex:[
-  ['Développé incliné barre','Pectoraux','incline','bar'],
-  ['Écarté à la machine','Pectoraux','pecdeck','handle','Aussi appelé pec deck.'],
-  ['Tractions','Dos','pullup','','Ou tirage vertical si les tractions sont trop dures.'],
-  ['Rowing un bras haltère','Dos','row','db','Un genou et une main appuyés sur un banc.'],
-  ['Développé épaules à la machine','Épaules','ohp','handle'],
-  ['Élévations latérales lentes','Épaules','lat','db','Avec haltères. Monte en 1 seconde, descends en 3 secondes pour varier de lundi.']]},
+ {id:'vendredi',nm:'Vendredi',ab:'Ven',foc:'Pickleball',mus:'Pickleball',c:'--rest',rest:'Pickleball',ex:[]},
  {id:'samedi',nm:'Samedi',ab:'Sam',foc:'Jambes et bras',mus:'Focus ischios, plus triceps et biceps',c:'--legs',ex:[
   ['Soulevé de terre jambes tendues','Ischios','rdl','bar',"Dos plat, descends jusqu'à sentir l'étirement derrière les cuisses."],
   ['Leg curl couché','Ischios','legcurl','pad'],
@@ -197,7 +193,14 @@ const DAYS=[
   ['Extension triceps nuque haltère','Triceps','ohext','db'],
   ['Pushdown barre droite','Triceps','pushdown','handle'],
   ['Curl incliné haltères','Biceps','inccurl','db']]},
- {id:'dimanche',nm:'Dimanche',ab:'Dim',foc:'Repos',mus:'Repos complet',c:'--rest',ex:[]}
+ {id:'dimanche',nm:'Dimanche',ab:'Dim',foc:'Haut du corps',mus:'Pectoraux, dos, épaules et trapèzes',c:'--upper',ex:[
+  ['Développé incliné barre','Pectoraux','incline','bar'],
+  ['Écarté à la machine','Pectoraux','pecdeck','handle','Aussi appelé pec deck.'],
+  ['Tractions','Dos','pullup','','Ou tirage vertical si les tractions sont trop dures.'],
+  ['Rowing un bras haltère','Dos','row','db','Un genou et une main appuyés sur un banc.'],
+  ['Développé épaules à la machine','Épaules','ohp','handle'],
+  ['Élévations latérales lentes','Épaules','lat','db','Avec haltères. Monte en 1 seconde, descends en 3 secondes pour varier de lundi.'],
+  ['Haussements d\'épaules haltères','Trapèzes','shrug','db','Monte les épaules droit vers les oreilles, tiens 1 seconde, redescends lentement. Sans rouler les épaules.']]}
 ];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -222,6 +225,7 @@ function man(P,I,eq){
  o+=`<circle class="hd" cx="${P.h[0]}" cy="${P.h[1]}" r="11"/>`;
  if(m&&m.a)o+=L(mir(P.s),mir(P.e),10)+L(mir(P.e),mir(P.w),9)+(foot?'':eqAt(mir(P.w),eq));
  o+=L(P.s,P.e,10)+L(P.e,P.w,9);
+ if(P.z)o+=`<line class="eqs" x1="${P.w[0]}" y1="${P.w[1]}" x2="${P.z[0]}" y2="${P.z[1]}" stroke-width="5"/><circle class="eq" cx="${P.z[0]}" cy="${P.z[1]}" r="7"/>`;
  o+=eqAt(foot?P.f:P.w,eq);
  return o;}
 const full=I=>({...I.a,...I.b});
@@ -237,7 +241,7 @@ function renderWeek(){const ti=todayIdx();
 function progress(d){const n=d.ex.filter((_,i)=>store.get(d.id+':'+i).d).length;
  const o=$('#prog');if(o){o.textContent=`${n} sur ${d.ex.length} fait${n>1?'s':''}`;$('#bar').style.width=(d.ex.length?100*n/d.ex.length:0)+'%'}}
 function renderDay(){const d=DAYS.find(x=>x.id===cur);const v=$('#dayview');v.style.setProperty('--dc',`var(${d.c})`);
- if(!d.ex.length){v.innerHTML=`<div class="head"><div><h2>${d.nm} : <span>repos</span></h2><p class="mus">Aucun exercice aujourd'hui.</p></div></div><div class="rest">${MOON}<div><p>Repos complet. Les muscles grossissent pendant la récupération, pas pendant l'entraînement.</p><p>Dors bien, mange assez de protéines et marche si tu as envie de bouger.</p></div></div>`;anim=[];return}
+ if(!d.ex.length){v.innerHTML=d.rest?`<div class="head"><div><h2>${d.nm} : <span>${d.rest.toLowerCase()}</span></h2><p class="mus">Pas de musculation aujourd'hui.</p></div></div><div class="rest">${MOON}<div><p>Soir de pickleball, donc pas de musculation. Le haut du corps se fait dimanche.</p><p>Bois bien et dors bien : demain, c'est jambes et bras.</p></div></div>`:`<div class="head"><div><h2>${d.nm} : <span>repos</span></h2><p class="mus">Aucun exercice aujourd'hui.</p></div></div><div class="rest">${MOON}<div><p>Repos complet. Les muscles grossissent pendant la récupération, pas pendant l'entraînement.</p><p>Dors bien, mange assez de protéines et marche si tu as envie de bouger.</p></div></div>`;anim=[];return}
  v.innerHTML=`<div class="head"><div><h2>${d.nm} : <span>${d.foc.toLowerCase()}</span></h2><p class="mus">${d.mus} · ${d.ex.length} exercices</p></div><div class="prog"><div class="meter"><span id="bar"></span></div><output id="prog"></output><button class="btn" id="reset" type="button">Recommencer</button></div></div>
  <div class="grid">${d.ex.map((x,i)=>{const s=store.get(d.id+':'+i);return `<article class="card${s.d?' done':''}" id="c${i}"><div class="fig"><span class="num">${i+1}</span>${svg(x[2],x[3],i)}</div><div class="cb"><h3>${esc(x[0])}</h3><div class="meta"><span class="m">${esc(x[1])}</span><span class="sr">4 × 8-10</span></div>${x[4]?`<p class="note">${esc(x[4])}</p>`:''}<div class="ctl"><label for="w-${d.id}-${i}">Charge<input id="w-${d.id}-${i}" data-i="${i}" type="number" inputmode="decimal" min="0" step="2.5" placeholder="0" value="${s.c??''}">lb</label><button class="done-b" type="button" data-i="${i}" aria-pressed="${!!s.d}">${s.d?'Fait ✓':'Fait'}</button></div></div></article>`}).join('')}</div>`;
  anim=d.ex.map((x,i)=>({I:ILL[x[2]],eq:x[3],g:v.querySelector(`.live[data-i="${i}"]`),ph:i*.37}));
@@ -249,6 +253,7 @@ $('#dayview').addEventListener('input',e=>{const t=e.target;if(!t.matches('input
 $('#dayview').addEventListener('click',e=>{const d=DAYS.find(x=>x.id===cur);
  const b=e.target.closest('.done-b');if(b){const k=cur+':'+b.dataset.i,s=store.get(k);s.d=!s.d;store.set(k,s);b.setAttribute('aria-pressed',s.d);b.textContent=s.d?'Fait ✓':'Fait';$('#c'+b.dataset.i).classList.toggle('done',s.d);progress(d);return}
  if(e.target.id==='reset'){d.ex.forEach((_,i)=>{const k=cur+':'+i,s=store.get(k);s.d=false;store.set(k,s)});renderDay()}});
+try{if(!localStorage.getItem('loup:migre-dim')){for(let i=0;i<6;i++){const v=localStorage.getItem('loup:vendredi:'+i);if(v&&!localStorage.getItem('loup:dimanche:'+i))localStorage.setItem('loup:dimanche:'+i,v)}localStorage.setItem('loup:migre-dim','1')}}catch(e){}
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 go(location.hash.slice(1));
 if(!reduce){const loop=ts=>{for(const a of anim){if(!a.g)continue;const x=(ts/2600+a.ph)%1,t=(1-Math.cos(x*2*Math.PI))/2;a.g.innerHTML=man(lerp(a.I.a,full(a.I),t),a.I,a.eq)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
