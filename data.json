@@ -248,6 +248,15 @@
       "team": "LAR",
       "id": "mxi3qb917u6y",
       "at": "2026-12-10T22:01:24.853Z"
+    },
+    {
+      "type": "trade",
+      "week": 15,
+      "player": "ben",
+      "team": "DAL",
+      "teamIn": "PIT",
+      "id": "mxra8ll74kiy",
+      "at": "2026-12-17T08:13:31.339Z"
     }
   ]
 }
