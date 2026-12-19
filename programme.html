@@ -90,6 +90,25 @@ svg .eq{fill:var(--dc);stroke:none}
 svg .hole{fill:var(--bg2);stroke:none}
 svg .eqs{stroke:var(--dc)}
 svg .cab{stroke:var(--rig2);stroke-width:2}
+.hist{margin:0;font-size:.9rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.hist .hl{width:100%;font-size:.84rem;color:var(--rig2)}
+.hist .he{white-space:nowrap}
+.hist b{color:var(--ink);font-weight:600}
+.all{margin-top:44px;border-top:1px solid var(--line);padding-top:26px}
+.all h2{font-size:2rem}
+.allc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;margin-top:16px}
+.blk{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.blk h3{margin:0 0 8px;font:800 1.3rem/1 var(--display);text-transform:uppercase}
+.blk h3 a{text-decoration:none}
+.blk h3 span{color:var(--dc)}
+.blk ul{list-style:none;margin:0;padding:0}
+.blk li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:.92rem}
+.blk li:first-child{border-top:0}
+.blk .n{color:var(--muted)}
+.blk .v{white-space:nowrap;text-align:right}
+.blk .v b{font-weight:600}
+.blk .v.none{color:var(--rig2)}
+.all+.tips{margin-top:28px}
 @media(max-width:760px){.tips{grid-template-columns:1fr}.tips ul{grid-template-columns:1fr}}
 @media(max-width:600px){.day{padding:8px 5px 10px;min-height:70px}.day b{font-size:1.1rem}.day i{display:none}.week{gap:5px}.rest{grid-template-columns:1fr}.rest svg{max-width:180px}.meter{width:110px}}
 </style>
@@ -100,9 +119,14 @@ svg .cab{stroke:var(--rig2);stroke-width:2}
     <a class="back" href="index.html">&larr; Retour au pool</a>
   </div>
   <h1>Programme <span>muscu</span></h1>
-  <p class="sub">Cinq jours d'entraînement pour la prise de masse, chaque muscle travaillé environ deux fois par semaine. Quatre séries de 8 à 10 répétitions pour chaque exercice.</p>
+  <p class="sub">Cinq jours d'entraînement pour la prise de masse, chaque muscle travaillé deux fois par semaine. Surtout des séries de 8 à 10 répétitions, poussées proche de l'échec.</p>
   <div class="week" id="week" role="tablist" aria-label="Jours de la semaine"></div>
   <section id="dayview" aria-live="polite"></section>
+  <section class="all" aria-labelledby="allt">
+    <h2 id="allt">Mes dernières charges</h2>
+    <p class="mus">La dernière charge notée pour chaque exercice, tous les jours ensemble.</p>
+    <div class="allc" id="allc"></div>
+  </section>
   <section class="tips">
     <h2>Pour que ça marche</h2>
     <ul>
@@ -114,7 +138,7 @@ svg .cab{stroke:var(--rig2);stroke-width:2}
       <li><b>Douleur articulaire.</b> Ce n'est pas de la fatigue musculaire : change d'exercice et consulte au besoin.</li>
     </ul>
   </section>
-  <p class="foot">Tes charges et tes cases « Fait » restent sur ce téléphone.</p>
+  <p class="foot">Tes charges et tes cases « Fait » restent sur ce téléphone. Les cases « Fait » repartent à zéro chaque jour.</p>
 </div>
 <script>
 {
@@ -163,7 +187,7 @@ const DAYS=[
  {id:'lundi',nm:'Lundi',ab:'Lun',foc:'Poussée',mus:'Pectoraux, épaules et triceps',c:'--push',ex:[
   ['Développé couché barre','Pectoraux','bench','bar'],
   ['Développé incliné haltères','Pectoraux','incline','db'],
-  ['Écarté couché haltères','Pectoraux','fly','db','Bras légèrement pliés, ouvre jusqu\'à sentir l\'étirement des pectoraux.'],
+  ['Écarté couché haltères','Pectoraux','fly','db','Bras légèrement pliés, ouvre jusqu\'à sentir l\'étirement des pectoraux.','3 × 8-10'],
   ['Développé épaules haltères assis','Épaules','ohp','db'],
   ['Élévations latérales haltères','Épaules','lat','db'],
   ['Extension triceps à la poulie','Triceps','pushdown','handle','Avec la corde.'],
@@ -187,21 +211,24 @@ const DAYS=[
   ['Haussements d\'épaules barre','Trapèzes','shrug','bar','Barre tenue devant les cuisses. Monte les épaules droit vers les oreilles, tiens 1 seconde, redescends lentement.']]},
  {id:'jeudi',nm:'Jeudi',ab:'Jeu',foc:'Repos',mus:'Repos complet',c:'--rest',ex:[]},
  {id:'vendredi',nm:'Vendredi',ab:'Ven',foc:'Pickleball',mus:'Pickleball',c:'--rest',rest:'Pickleball',ex:[]},
- {id:'samedi',nm:'Samedi',ab:'Sam',foc:'Jambes et bras',mus:'Focus ischios, plus triceps et biceps',c:'--legs',ex:[
-  ['Soulevé de terre jambes tendues','Ischios','rdl','bar',"Dos plat, descends jusqu'à sentir l'étirement derrière les cuisses."],
-  ['Leg curl couché','Ischios','legcurl','pad'],
-  ['Extension de jambes','Quadriceps','legext','pad','Comme dans la vidéo. Un 2e leg curl (assis) ciblerait mieux les ischios.'],
-  ['Extension triceps nuque haltère','Triceps','ohext','db'],
-  ['Pushdown barre droite','Triceps','pushdown','handle'],
-  ['Curl incliné haltères','Biceps','inccurl','db']]},
- {id:'dimanche',nm:'Dimanche',ab:'Dim',foc:'Haut du corps',mus:'Pectoraux, dos, épaules et trapèzes',c:'--upper',ex:[
+ {id:'samedi',nm:'Samedi',ab:'Sam',foc:'Haut du corps',mus:"Pectoraux, dos, épaules, arrière d'épaule et trapèzes",c:'--upper',ex:[
   ['Développé incliné barre','Pectoraux','incline','bar'],
   ['Écarté à la machine','Pectoraux','pecdeck','handle','Aussi appelé pec deck.'],
   ['Tractions','Dos','pullup','','Ou tirage vertical si les tractions sont trop dures.'],
   ['Rowing un bras haltère','Dos','row','db','Un genou et une main appuyés sur un banc.'],
   ['Développé épaules à la machine','Épaules','ohp','handle'],
   ['Élévations latérales lentes','Épaules','lat','db','Avec haltères. Monte en 1 seconde, descends en 3 secondes pour varier de lundi.'],
-  ['Haussements d\'épaules haltères','Trapèzes','shrug','db','Monte les épaules droit vers les oreilles, tiens 1 seconde, redescends lentement. Sans rouler les épaules.']]}
+  ['Haussements d\'épaules haltères','Trapèzes','shrug','db','Monte les épaules droit vers les oreilles, tiens 1 seconde, redescends lentement. Sans rouler les épaules.'],
+  ['Oiseau','Arrière d\'épaule','birds','db','Deuxième séance de la semaine pour l\'arrière des épaules.','3 × 8-10']]},
+ {id:'dimanche',nm:'Dimanche',ab:'Dim',foc:'Jambes et bras',mus:'Focus ischios, plus triceps, biceps, mollets et abdos',c:'--legs',ex:[
+  ['Soulevé de terre jambes tendues','Ischios','rdl','bar',"Dos plat, descends jusqu'à sentir l'étirement derrière les cuisses."],
+  ['Leg curl couché','Ischios','legcurl','pad'],
+  ['Extension de jambes','Quadriceps','legext','pad','Comme dans la vidéo. Un 2e leg curl (assis) ciblerait mieux les ischios.'],
+  ['Extension triceps nuque haltère','Triceps','ohext','db'],
+  ['Pushdown barre droite','Triceps','pushdown','handle'],
+  ['Curl incliné haltères','Biceps','inccurl','db'],
+  ['Mollets debout','Mollets','calf','db','','4 × 12-15'],
+  ['Crunch à la poulie','Abdos','cablecrunch','handle','','4 × 12-15']]}
 ];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -236,27 +263,41 @@ function svg(ill,eq,i){const I=ILL[ill];
 const MOON='<svg viewBox="0 0 220 160" aria-hidden="true"><circle cx="112" cy="78" r="50" fill="var(--panel2)"/><circle cx="96" cy="70" r="46" fill="var(--amber)"/><circle cx="118" cy="58" r="44" fill="var(--panel)"/><g fill="var(--ink)"><circle cx="40" cy="34" r="2.5"/><circle cx="182" cy="30" r="2"/><circle cx="170" cy="120" r="2.5"/><circle cx="54" cy="124" r="2"/><circle cx="196" cy="78" r="1.6"/></g><text x="150" y="52" fill="var(--muted)" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800" font-size="22">z</text><text x="164" y="38" fill="var(--muted)" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800" font-size="16">z</text></svg>';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cur=null,anim=[];
+const pad=n=>String(n).padStart(2,'0');
+const TODAY=(d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`)(new Date());
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const hist={get(n){try{const v=JSON.parse(localStorage.getItem('loup:h:'+slug(n)));return Array.isArray(v)?v:[]}catch(e){return []}},set(n,v){try{localStorage.setItem('loup:h:'+slug(n),JSON.stringify(v.slice(-30)))}catch(e){}}};
+const fait={get(i){try{return localStorage.getItem('loup:fait:'+cur+':'+i)===TODAY}catch(e){return false}},set(i,on){try{on?localStorage.setItem('loup:fait:'+cur+':'+i,TODAY):localStorage.removeItem('loup:fait:'+cur+':'+i)}catch(e){}}};
+const fmt=d=>d?new Date(d+'T12:00').toLocaleDateString('fr-CA',{weekday:'short',day:'numeric',month:'short'}):'avant';
+const sets=x=>x[5]||'4 × 8-10';
 function todayIdx(){return (new Date().getDay()+6)%7}
 function renderWeek(){const ti=todayIdx();
  $('#week').innerHTML=DAYS.map((d,i)=>`<button class="day" role="tab" id="t-${d.id}" aria-selected="${cur===d.id}" style="--dc:var(${d.c})" data-id="${d.id}">${i===ti?'<span class="today" title="Aujourd\'hui"></span>':''}<b>${d.ab}</b><i>${d.foc}</i><span class="dots">${d.ex.map(()=>'<span></span>').join('')}</span></button>`).join('');}
-function progress(d){const n=d.ex.filter((_,i)=>store.get(d.id+':'+i).d).length;
+function progress(d){const n=d.ex.filter((_,i)=>fait.get(i)).length;
  const o=$('#prog');if(o){o.textContent=`${n} sur ${d.ex.length} fait${n>1?'s':''}`;$('#bar').style.width=(d.ex.length?100*n/d.ex.length:0)+'%'}}
+function histLine(name){const past=hist.get(name).filter(e=>e.d!==TODAY).slice(-3).reverse();
+ return past.length?`<span class="hl">Dernières fois</span>${past.map(e=>`<span class="he"><b>${esc(e.c)} lb</b> ${fmt(e.d)}</span>`).join('')}`:'<span class="hl">Pas encore de charge notée</span>';}
 function renderDay(){const d=DAYS.find(x=>x.id===cur);const v=$('#dayview');v.style.setProperty('--dc',`var(${d.c})`);
- if(!d.ex.length){v.innerHTML=d.rest?`<div class="head"><div><h2>${d.nm} : <span>${d.rest.toLowerCase()}</span></h2><p class="mus">Pas de musculation aujourd'hui.</p></div></div><div class="rest">${MOON}<div><p>Soir de pickleball, donc pas de musculation. Le haut du corps se fait dimanche.</p><p>Bois bien et dors bien : demain, c'est jambes et bras.</p></div></div>`:`<div class="head"><div><h2>${d.nm} : <span>repos</span></h2><p class="mus">Aucun exercice aujourd'hui.</p></div></div><div class="rest">${MOON}<div><p>Repos complet. Les muscles grossissent pendant la récupération, pas pendant l'entraînement.</p><p>Dors bien, mange assez de protéines et marche si tu as envie de bouger.</p></div></div>`;anim=[];return}
+ if(!d.ex.length){v.innerHTML=d.rest?`<div class="head"><div><h2>${d.nm} : <span>${d.rest.toLowerCase()}</span></h2><p class="mus">Pas de musculation aujourd'hui.</p></div></div><div class="rest">${MOON}<div><p>Soir de pickleball, donc pas de musculation. Le haut du corps se fait samedi.</p><p>Bois bien et dors bien : demain, c'est le haut du corps.</p></div></div>`:`<div class="head"><div><h2>${d.nm} : <span>repos</span></h2><p class="mus">Aucun exercice aujourd'hui.</p></div></div><div class="rest">${MOON}<div><p>Repos complet. Les muscles grossissent pendant la récupération, pas pendant l'entraînement.</p><p>Dors bien, mange assez de protéines et marche si tu as envie de bouger.</p></div></div>`;anim=[];return}
  v.innerHTML=`<div class="head"><div><h2>${d.nm} : <span>${d.foc.toLowerCase()}</span></h2><p class="mus">${d.mus} · ${d.ex.length} exercices</p></div><div class="prog"><div class="meter"><span id="bar"></span></div><output id="prog"></output><button class="btn" id="reset" type="button">Recommencer</button></div></div>
- <div class="grid">${d.ex.map((x,i)=>{const s=store.get(d.id+':'+i);return `<article class="card${s.d?' done':''}" id="c${i}"><div class="fig"><span class="num">${i+1}</span>${svg(x[2],x[3],i)}</div><div class="cb"><h3>${esc(x[0])}</h3><div class="meta"><span class="m">${esc(x[1])}</span><span class="sr">4 × 8-10</span></div>${x[4]?`<p class="note">${esc(x[4])}</p>`:''}<div class="ctl"><label for="w-${d.id}-${i}">Charge<input id="w-${d.id}-${i}" data-i="${i}" type="number" inputmode="decimal" min="0" step="2.5" placeholder="0" value="${s.c??''}">lb</label><button class="done-b" type="button" data-i="${i}" aria-pressed="${!!s.d}">${s.d?'Fait ✓':'Fait'}</button></div></div></article>`}).join('')}</div>`;
+ <div class="grid">${d.ex.map((x,i)=>{const h=hist.get(x[0]),td=h.find(e=>e.d===TODAY),last=h.filter(e=>e.d!==TODAY).slice(-1)[0],on=fait.get(i);return `<article class="card${on?' done':''}" id="c${i}"><div class="fig"><span class="num">${i+1}</span>${svg(x[2],x[3],i)}</div><div class="cb"><h3>${esc(x[0])}</h3><div class="meta"><span class="m">${esc(x[1])}</span><span class="sr">${sets(x)}</span></div>${x[4]?`<p class="note">${esc(x[4])}</p>`:''}<p class="hist" id="h${i}">${histLine(x[0])}</p><div class="ctl"><label for="w-${d.id}-${i}">Aujourd'hui<input id="w-${d.id}-${i}" data-i="${i}" type="number" inputmode="decimal" min="0" step="2.5" placeholder="${last?esc(last.c):'0'}" value="${td?esc(td.c):''}">lb</label><button class="done-b" type="button" data-i="${i}" aria-pressed="${on}">${on?'Fait ✓':'Fait'}</button></div></div></article>`}).join('')}</div>`;
  anim=d.ex.map((x,i)=>({I:ILL[x[2]],eq:x[3],g:v.querySelector(`.live[data-i="${i}"]`),ph:i*.37}));
  progress(d);}
+function renderAll(){$('#allc').innerHTML=DAYS.filter(d=>d.ex.length).map(d=>`<div class="blk" style="--dc:var(${d.c})"><h3><a href="#${d.id}">${d.nm}</a> <span>${d.foc}</span></h3><ul>${d.ex.map(x=>{const h=hist.get(x[0]),e=h[h.length-1];return `<li><span class="n">${esc(x[0])}</span>${e?`<span class="v"><b>${esc(e.c)} lb</b> ${e.d===TODAY?"aujourd'hui":fmt(e.d)}</span>`:'<span class="v none">aucune</span>'}</li>`}).join('')}</ul></div>`).join('');}
 function go(id){if(!DAYS.some(d=>d.id===id))id=DAYS[todayIdx()].id;cur=id;renderWeek();renderDay()}
 $('#week').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;if(location.hash!=='#'+b.dataset.id)location.hash=b.dataset.id;else go(b.dataset.id)});
 $('#week').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=DAYS.findIndex(d=>d.id===cur),n=(i+(e.key==='ArrowRight'?1:6))%7;location.hash=DAYS[n].id;setTimeout(()=>$('#t-'+DAYS[n].id)?.focus(),0)});
-$('#dayview').addEventListener('input',e=>{const t=e.target;if(!t.matches('input[data-i]'))return;const k=cur+':'+t.dataset.i,s=store.get(k);s.c=t.value;store.set(k,s)});
+$('#dayview').addEventListener('input',e=>{const t=e.target;if(!t.matches('input[data-i]'))return;const d=DAYS.find(x=>x.id===cur),name=d.ex[t.dataset.i][0];
+ let h=hist.get(name).filter(x=>x.d!==TODAY);const v=t.value.trim();if(v!=='')h.push({d:TODAY,c:v});hist.set(name,h);renderAll()});
 $('#dayview').addEventListener('click',e=>{const d=DAYS.find(x=>x.id===cur);
- const b=e.target.closest('.done-b');if(b){const k=cur+':'+b.dataset.i,s=store.get(k);s.d=!s.d;store.set(k,s);b.setAttribute('aria-pressed',s.d);b.textContent=s.d?'Fait ✓':'Fait';$('#c'+b.dataset.i).classList.toggle('done',s.d);progress(d);return}
- if(e.target.id==='reset'){d.ex.forEach((_,i)=>{const k=cur+':'+i,s=store.get(k);s.d=false;store.set(k,s)});renderDay()}});
+ const b=e.target.closest('.done-b');if(b){const i=b.dataset.i,on=!fait.get(i);fait.set(i,on);b.setAttribute('aria-pressed',on);b.textContent=on?'Fait ✓':'Fait';$('#c'+i).classList.toggle('done',on);progress(d);return}
+ if(e.target.id==='reset'){d.ex.forEach((_,i)=>fait.set(i,false));renderDay()}});
 try{if(!localStorage.getItem('loup:migre-dim')){for(let i=0;i<6;i++){const v=localStorage.getItem('loup:vendredi:'+i);if(v&&!localStorage.getItem('loup:dimanche:'+i))localStorage.setItem('loup:dimanche:'+i,v)}localStorage.setItem('loup:migre-dim','1')}}catch(e){}
+/* Charges notées avant l'historique : rangées par jour et position, samedi et dimanche ont été inversés */
+try{if(!localStorage.getItem('loup:migre-h')){for(const d of DAYS){const old=d.id==='samedi'?'dimanche':d.id==='dimanche'?'samedi':d.id;d.ex.forEach((x,i)=>{let o;try{o=JSON.parse(localStorage.getItem('loup:'+old+':'+i))}catch(e){}if(o&&o.c!==undefined&&String(o.c).trim()!==''&&!hist.get(x[0]).length)hist.set(x[0],[{d:'',c:String(o.c).trim()}])})}localStorage.setItem('loup:migre-h','1')}}catch(e){}
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 go(location.hash.slice(1));
+renderAll();
 if(!reduce){const loop=ts=>{for(const a of anim){if(!a.g)continue;const x=(ts/2600+a.ph)%1,t=(1-Math.cos(x*2*Math.PI))/2;a.g.innerHTML=man(lerp(a.I.a,full(a.I),t),a.I,a.eq)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 }
 </script>
