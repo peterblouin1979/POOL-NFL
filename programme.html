@@ -226,14 +226,15 @@ const ILL={
  rdl:{a:{f:[100,128],k:[102,100],p:[100,72],s:[102,38],h:[104,22],e:[102,62],w:[104,88]},b:{k:[106,100],p:[84,72],s:[118,62],h:[134,58],e:[120,84],w:[122,108]}}
 };
 const DAYS=[
- {id:'lundi',nm:'Lundi',ab:'Lun',foc:'Poussée',mus:'Pectoraux, épaules et triceps',c:'--push',ex:[
+ {id:'lundi',nm:'Lundi',ab:'Lun',foc:'Poussée',mus:'Pectoraux, épaules, triceps et trapèzes',c:'--push',ex:[
   ['Développé couché barre','Pectoraux','bench','bar'],
   ['Développé incliné haltères','Pectoraux','incline','db'],
   ['Écarté couché haltères','Pectoraux','fly','db','Bras légèrement pliés, ouvre jusqu\'à sentir l\'étirement des pectoraux.','3 × 8-10'],
   ['Développé épaules haltères assis','Épaules','ohp','db'],
   ['Élévations latérales haltères','Épaules','lat','db'],
   ['Extension triceps à la poulie','Triceps','pushdown','handle','Avec la corde.'],
-  ['Barre au front','Triceps','skull','bar']]},
+  ['Barre au front','Triceps','skull','bar'],
+  ['Haussements d\'épaules barre','Trapèzes','shrug','bar','Barre tenue devant les cuisses. Monte les épaules droit vers les oreilles, tiens 1 seconde, redescends lentement.']]},
  {id:'mardi',nm:'Mardi',ab:'Mar',foc:'Tirage',mus:"Dos, biceps, arrière d'épaule et avant-bras",c:'--pull',ex:[
   ['Tirage vertical à la poulie','Dos','pulldown','handle'],
   ['Rowing barre','Dos','row','bar'],
@@ -243,14 +244,15 @@ const DAYS=[
   ['Oiseau','Arrière d\'épaule','birds','db','Avec haltères, penché, ou à la machine.'],
   ['Curl poignets','Avant-bras','wrist','db'],
   ['Rotation des avant-bras','Avant-bras','rot','',"Tiens une haltère par un bout (ou un marteau), l'avant-bras appuyé sur la cuisse. Tourne lentement la paume vers le haut, puis vers le bas. Charge légère, de chaque côté."]]},
- {id:'mercredi',nm:'Mercredi',ab:'Mer',foc:'Jambes',mus:'Focus quadriceps, plus ischios, mollets, abdos et trapèzes',c:'--legs',ex:[
+ {id:'mercredi',nm:'Mercredi',ab:'Mer',foc:'Jambes',mus:'Focus quadriceps, plus ischios, mollets, abdos et triceps',c:'--legs',ex:[
   ['Squat','Quadriceps','squat','bar'],
   ['Fentes bulgares haltères','Quadriceps','bulgarian','db','Pied arrière sur le banc. Fais tes 8-10 répétitions de chaque côté.'],
   ['Extension de jambes','Quadriceps','legext','pad'],
   ['Leg curl couché','Ischios','legcurl','pad'],
   ['Mollets debout','Mollets','calf','db','Beaucoup préfèrent 12 à 15 répétitions ici.'],
   ['Crunch à la poulie','Abdos','cablecrunch','handle','Ou 12 à 15 répétitions.'],
-  ['Haussements d\'épaules barre','Trapèzes','shrug','bar','Barre tenue devant les cuisses. Monte les épaules droit vers les oreilles, tiens 1 seconde, redescends lentement.']]},
+  ['Extension triceps nuque haltère','Triceps','ohext','db'],
+  ['Pushdown barre droite','Triceps','pushdown','handle']]},
  {id:'jeudi',nm:'Jeudi',ab:'Jeu',foc:'Repos',mus:'Repos complet',c:'--rest',ex:[]},
  {id:'vendredi',nm:'Vendredi',ab:'Ven',foc:'Pickleball',mus:'Pickleball',c:'--rest',rest:'Pickleball',ex:[]},
  {id:'samedi',nm:'Samedi',ab:'Sam',foc:'Haut du corps',mus:"Pectoraux, dos, épaules, arrière d'épaule et trapèzes",c:'--upper',ex:[
@@ -262,12 +264,10 @@ const DAYS=[
   ['Élévations latérales lentes','Épaules','lat','db','Avec haltères. Monte en 1 seconde, descends en 3 secondes pour varier de lundi.'],
   ['Haussements d\'épaules haltères','Trapèzes','shrug','db','Monte les épaules droit vers les oreilles, tiens 1 seconde, redescends lentement. Sans rouler les épaules.'],
   ['Oiseau','Arrière d\'épaule','birds','db','Deuxième séance de la semaine pour l\'arrière des épaules.','3 × 8-10']]},
- {id:'dimanche',nm:'Dimanche',ab:'Dim',foc:'Jambes et bras',mus:'Focus ischios, plus triceps, biceps, mollets et abdos',c:'--legs',ex:[
+ {id:'dimanche',nm:'Dimanche',ab:'Dim',foc:'Jambes et bras',mus:'Focus ischios, plus biceps, mollets et abdos',c:'--legs',ex:[
   ['Soulevé de terre jambes tendues','Ischios','rdl','bar',"Dos plat, descends jusqu'à sentir l'étirement derrière les cuisses."],
   ['Leg curl couché','Ischios','legcurl','pad'],
   ['Extension de jambes','Quadriceps','legext','pad','Comme dans la vidéo. Un 2e leg curl (assis) ciblerait mieux les ischios.'],
-  ['Extension triceps nuque haltère','Triceps','ohext','db'],
-  ['Pushdown barre droite','Triceps','pushdown','handle'],
   ['Curl incliné haltères','Biceps','inccurl','db'],
   ['Mollets debout','Mollets','calf','db','','4 × 12-15'],
   ['Crunch à la poulie','Abdos','cablecrunch','handle','','4 × 12-15']]}
