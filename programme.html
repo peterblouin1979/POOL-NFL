@@ -99,6 +99,12 @@ svg .cab{stroke:var(--rig2);stroke-width:2}
 .demo{display:inline-flex;align-items:center;gap:8px;min-height:36px;color:var(--ink);font-weight:600;font-size:.92rem;text-decoration:none;justify-self:start}
 .demo::before{content:"";width:0;height:0;border-left:9px solid var(--dc);border-top:6px solid transparent;border-bottom:6px solid transparent}
 .demo:hover,.demo:focus-visible{text-decoration:underline;outline:none}
+.fig.ph{background:#f4f6fa}
+.fig.ph img{position:absolute;left:6%;top:5%;width:88%;height:90%;object-fit:contain}
+.fig.ph .b{opacity:0;animation:xf 3s ease-in-out infinite}
+.fig.ph .num{color:#5b6680;z-index:1}
+@keyframes xf{0%,30%{opacity:0}45%,80%{opacity:1}95%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.fig.ph .b{animation:none;opacity:1}}
 .hist{margin:0;font-size:.9rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
 .hist .hl{width:100%;font-size:.84rem;color:var(--rig2)}
 .hist .he{white-space:nowrap}
@@ -174,7 +180,7 @@ svg .cab{stroke:var(--rig2);stroke-width:2}
       <li><b>Douleur articulaire.</b> Ce n'est pas de la fatigue musculaire : change d'exercice et consulte au besoin.</li>
     </ul>
   </section>
-  <p class="foot">Tes charges et tes cases « Fait » restent sur ce téléphone. Les cases « Fait » repartent à zéro chaque lundi.</p>
+  <p class="foot">Illustrations des exercices : <a href="https://github.com/everkinetic/data">everkinetic.com</a> (Greg Priday), sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, non modifiées. Tes charges et tes cases « Fait » restent sur ce téléphone. Les cases « Fait » repartent à zéro chaque lundi.</p>
 </div>
 <script>
 {
@@ -287,6 +293,7 @@ const eqAt=(q,eq)=>{const[x,y]=q.map(F);
  if(eq==='plat')return `<line class="eqs" x1="${F(+x-13)}" y1="${F(+y-13)}" x2="${F(+x+13)}" y2="${F(+y+13)}" stroke-width="7"/>`;
  return '';};
 /* Which body part each muscle label lights up */
+const IMG={"Développé couché barre": "0042", "Développé incliné haltères": "0061", "Écarté couché haltères": "0056", "Développé épaules haltères assis": "0031", "Élévations latérales haltères": "0018", "Extension triceps à la poulie": "0206", "Barre au front": "0183", "Tirage vertical à la poulie": "0096", "Rowing barre": "0026", "Rowing assis à la poulie": "0025", "Curl barre": "0211", "Curl marteau": "0227", "Oiseau": "0032", "Squat": "0122", "Fentes bulgares haltères": "0115", "Extension de jambes": "0142", "Leg curl couché": "0117", "Mollets debout": "0281", "Crunch à la poulie": "0288", "Haussements d'épaules barre": "0030", "Développé incliné barre": "0043", "Tractions": "0087", "Rowing un bras haltère": "0024", "Développé épaules à la machine": "0004", "Élévations latérales lentes": "0018", "Haussements d'épaules haltères": "0005", "Soulevé de terre jambes tendues": "0118", "Extension triceps nuque haltère": "0192", "Pushdown barre droite": "0205", "Curl incliné haltères": "0214"};
 const TGT={'Pectoraux':'torso','Dos':'torso','Abdos':'torso','Trapèzes':'neck','Épaules':'delt',"Arrière d'épaule":'delt','Biceps':'uarm','Triceps':'uarm','Avant-bras':'farm','Quadriceps':'thigh','Ischios':'thigh','Mollets':'shin'};
 function man(P,I,eq,tg){
  const m=I.m,mir=q=>[2*m.x-q[0],q[1]],foot=eq==='pad'||eq==='plat',k=(part,base)=>tg===part?'tg':base;let o='';
@@ -348,8 +355,8 @@ function histLine(name){const past=hist.get(name).filter(e=>e.d!==TODAY).slice(-
 function renderDay(){const d=DAYS.find(x=>x.id===cur);const v=$('#dayview');v.style.setProperty('--dc',`var(${d.c})`);
  if(!d.ex.length){v.innerHTML=d.rest?`<div class="head"><div><h2>${d.nm} : <span>${d.rest.toLowerCase()}</span></h2><p class="mus">Pas de musculation aujourd'hui.</p></div></div><div class="rest">${MOON}<div><p>Soir de pickleball, donc pas de musculation. Le haut du corps se fait samedi.</p><p>Bois bien et dors bien : demain, c'est le haut du corps.</p></div></div>`:`<div class="head"><div><h2>${d.nm} : <span>repos</span></h2><p class="mus">Aucun exercice aujourd'hui.</p></div></div><div class="rest">${MOON}<div><p>Repos complet. Les muscles grossissent pendant la récupération, pas pendant l'entraînement.</p><p>Dors bien, mange assez de protéines et marche si tu as envie de bouger.</p></div></div>`;anim=[];return}
  v.innerHTML=`<div class="head"><div><h2>${d.nm} : <span>${d.foc.toLowerCase()}</span></h2><p class="mus">${d.mus} · ${d.ex.length} exercices</p></div><div class="prog"><div class="meter"><span id="bar"></span></div><output id="prog"></output><button class="btn" id="reset" type="button">Recommencer</button></div></div>
- <div class="grid">${d.ex.map((x,i)=>{const h=hist.get(x[0]),td=h.find(e=>e.d===TODAY),last=h.filter(e=>e.d!==TODAY).slice(-1)[0],on=fait.get(d.id,i);return `<article class="card${on?' done':''}" id="c${i}"><div class="fig"><span class="num">${i+1}</span>${svg(x[2],x[3],i,TGT[x[1]]||'')}</div><div class="cb"><h3>${esc(x[0])}</h3><div class="meta"><span class="m">${esc(x[1])}</span><span class="sr">${sets(x)}</span></div>${x[4]?`<p class="note">${esc(x[4])}</p>`:''}<a class="demo" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[0]+' exercice musculation technique')}" target="_blank" rel="noopener">Voir une vidéo de l'exercice</a><p class="hist" id="h${i}">${histLine(x[0])}</p><div class="ctl"><label for="w-${d.id}-${i}">Aujourd'hui<input id="w-${d.id}-${i}" data-i="${i}" type="number" inputmode="decimal" min="0" step="2.5" placeholder="${last?esc(last.c):'0'}" value="${td?esc(td.c):''}">lb</label><button class="done-b" type="button" data-i="${i}" aria-pressed="${on}">${on?'Fait ✓':'Fait'}</button></div></div></article>`}).join('')}</div>`;
- anim=d.ex.map((x,i)=>({I:ILL[x[2]],eq:x[3],tg:TGT[x[1]]||'',g:v.querySelector(`.live[data-i="${i}"]`),ph:i*.37}));
+ <div class="grid">${d.ex.map((x,i)=>{const h=hist.get(x[0]),td=h.find(e=>e.d===TODAY),last=h.filter(e=>e.d!==TODAY).slice(-1)[0],on=fait.get(d.id,i);return `<article class="card${on?' done':''}" id="c${i}">${IMG[x[0]]?`<div class="fig ph"><img class="a" src="programme-img/${IMG[x[0]]}-relaxation.svg" alt="" loading="lazy"><img class="b" src="programme-img/${IMG[x[0]]}-tension.svg" alt="Illustration : ${esc(x[0])}" loading="lazy"><span class="num">${i+1}</span></div>`:`<div class="fig"><span class="num">${i+1}</span>${svg(x[2],x[3],i,TGT[x[1]]||'')}</div>`}<div class="cb"><h3>${esc(x[0])}</h3><div class="meta"><span class="m">${esc(x[1])}</span><span class="sr">${sets(x)}</span></div>${x[4]?`<p class="note">${esc(x[4])}</p>`:''}<a class="demo" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[0]+' exercice musculation technique')}" target="_blank" rel="noopener">Voir une vidéo de l'exercice</a><p class="hist" id="h${i}">${histLine(x[0])}</p><div class="ctl"><label for="w-${d.id}-${i}">Aujourd'hui<input id="w-${d.id}-${i}" data-i="${i}" type="number" inputmode="decimal" min="0" step="2.5" placeholder="${last?esc(last.c):'0'}" value="${td?esc(td.c):''}">lb</label><button class="done-b" type="button" data-i="${i}" aria-pressed="${on}">${on?'Fait ✓':'Fait'}</button></div></div></article>`}).join('')}</div>`;
+ anim=d.ex.filter(x=>!IMG[x[0]]).map(x=>d.ex.indexOf(x)).map(i=>({x:d.ex[i],i})).map(({x,i})=>({I:ILL[x[2]],eq:x[3],tg:TGT[x[1]]||'',g:v.querySelector(`.live[data-i="${i}"]`),ph:i*.37}));
  progress(d);}
 function renderAll(){$('#allc').innerHTML=DAYS.filter(d=>d.ex.length).map(d=>`<div class="blk" style="--dc:var(${d.c})"><h3><a href="#${d.id}">${d.nm}</a> <span>${d.foc}</span></h3><ul>${d.ex.map(x=>{const h=hist.get(x[0]),e=h[h.length-1];return `<li><span class="n">${esc(x[0])}</span>${e?`<span class="v"><b>${esc(e.c)} lb</b> ${e.d===TODAY?"aujourd'hui":fmt(e.d)}</span>`:'<span class="v none">aucune</span>'}</li>`}).join('')}</ul></div>`).join('');}
 function go(id){if(!DAYS.some(d=>d.id===id))id=DAYS[todayIdx()].id;cur=id;renderWeek();renderDay()}
