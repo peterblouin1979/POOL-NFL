@@ -60,6 +60,7 @@ h2 span{color:var(--dc)}
 .cb h3{margin:0;font:800 1.45rem/1.05 var(--display);text-transform:uppercase}
 .meta{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .meta .m{color:var(--dc);font-weight:600}
+.meta .m::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--dc);margin-right:6px;vertical-align:1px}
 .meta .sr{font:800 1.35rem/1 var(--display);white-space:nowrap}
 .note{margin:0;color:var(--muted);font-size:.92rem}
 .ctl{display:flex;gap:8px;align-items:center;margin-top:auto;padding-top:4px}
@@ -83,12 +84,16 @@ h2 span{color:var(--dc)}
 svg .rig rect,svg .rig circle{fill:var(--rig)}
 svg .rig path{stroke:var(--rig);stroke-width:4;fill:none;stroke-linecap:round}
 svg .floor{stroke:var(--line);stroke-width:3}
-svg .man{stroke:var(--ink);color:var(--ink);stroke-linecap:round}
-svg .man circle.hd{fill:var(--ink);stroke:none}
-svg .ghost{opacity:.2}
-svg .eq{fill:var(--dc);stroke:none}
+svg .man{stroke-linecap:round}
+svg .man .sk{fill:var(--ink)}
+svg .man .fr{fill:#aab5cb}
+svg .man .tg{fill:var(--dc)}
+svg .ghost{opacity:.16}
+svg .shadow{fill:#000;opacity:.25}
+svg .eq{fill:#7d8ca8;stroke:none}
+svg .eq2{fill:#a9b6cc;stroke:none}
 svg .hole{fill:var(--bg2);stroke:none}
-svg .eqs{stroke:var(--dc)}
+svg .eqs{stroke:#8e9db8}
 svg .cab{stroke:var(--rig2);stroke-width:2}
 .hist{margin:0;font-size:.9rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
 .hist .hl{width:100%;font-size:.84rem;color:var(--rig2)}
@@ -109,6 +114,26 @@ svg .cab{stroke:var(--rig2);stroke-width:2}
 .blk .v b{font-weight:600}
 .blk .v.none{color:var(--rig2)}
 .all+.tips{margin-top:28px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 26px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:22px}
+.sc-main{display:flex;align-items:center;gap:12px}
+.sc-main b{font:900 clamp(2.8rem,8vw,3.8rem)/.85 var(--display);color:var(--amber);white-space:nowrap}
+.sc-main b small{font-size:.5em;color:var(--muted)}
+.sc-main span{color:var(--muted);max-width:8.5em;line-height:1.2;font-size:.95rem}
+.meter.big{width:100%;height:12px}
+.meter.big span{background:var(--amber)}
+.score p{margin:8px 0 0;font-size:.95rem}
+.score .rng{color:var(--muted);font-size:.86rem;margin-top:2px}
+.day .dots span.o{background:transparent;box-shadow:inset 0 0 0 1.5px var(--dc)}
+.day[aria-selected=true] .dots span.o{background:transparent;box-shadow:inset 0 0 0 1.5px #0a0f1a}
+.wks{list-style:none;margin:14px 0 0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+.wk{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:.92rem}
+.wk:first-child{border-top:0}
+.wk .l{color:var(--muted)}
+.wk.now .l{color:var(--ink);font-weight:600}
+.wk .bar{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.wk .bar span{display:block;height:100%;background:var(--amber);border-radius:99px}
+.wk .r{white-space:nowrap}
+@media(max-width:600px){.score{grid-template-columns:1fr}.wk{grid-template-columns:minmax(0,1fr) auto}.wk .bar{grid-column:1/-1;grid-row:2}}
 @media(max-width:760px){.tips{grid-template-columns:1fr}.tips ul{grid-template-columns:1fr}}
 @media(max-width:600px){.day{padding:8px 5px 10px;min-height:70px}.day b{font-size:1.1rem}.day i{display:none}.week{gap:5px}.rest{grid-template-columns:1fr}.rest svg{max-width:180px}.meter{width:110px}}
 </style>
@@ -120,8 +145,14 @@ svg .cab{stroke:var(--rig2);stroke-width:2}
   </div>
   <h1>Programme <span>muscu</span></h1>
   <p class="sub">Cinq jours d'entraînement pour la prise de masse, chaque muscle travaillé deux fois par semaine. Surtout des séries de 8 à 10 répétitions, poussées proche de l'échec.</p>
+  <section class="score" id="score" aria-label="Ma semaine"></section>
   <div class="week" id="week" role="tablist" aria-label="Jours de la semaine"></div>
   <section id="dayview" aria-live="polite"></section>
+  <section class="all" aria-labelledby="wkt">
+    <h2 id="wkt">Mes semaines</h2>
+    <p class="mus">Jours complets et pourcentage des exercices faits, semaine après semaine (lundi au dimanche).</p>
+    <ul class="wks" id="wks"></ul>
+  </section>
   <section class="all" aria-labelledby="allt">
     <h2 id="allt">Mes dernières charges</h2>
     <p class="mus">La dernière charge notée pour chaque exercice, tous les jours ensemble.</p>
@@ -138,7 +169,7 @@ svg .cab{stroke:var(--rig2);stroke-width:2}
       <li><b>Douleur articulaire.</b> Ce n'est pas de la fatigue musculaire : change d'exercice et consulte au besoin.</li>
     </ul>
   </section>
-  <p class="foot">Tes charges et tes cases « Fait » restent sur ce téléphone. Les cases « Fait » repartent à zéro chaque jour.</p>
+  <p class="foot">Tes charges et tes cases « Fait » restent sur ce téléphone. Les cases « Fait » repartent à zéro chaque lundi.</p>
 </div>
 <script>
 {
@@ -234,32 +265,43 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return JSON.parse(localStorage.getItem('loup:'+k))||{}}catch(e){return {}}},set(k,v){try{localStorage.setItem('loup:'+k,JSON.stringify(v))}catch(e){}}};
 const L=(a,b,w)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-width="${w}"/>`;
-const eqAt=(q,eq)=>{const[x,y]=q;
- if(eq==='bar')return `<circle class="eq" cx="${x}" cy="${y}" r="12"/><circle class="hole" cx="${x}" cy="${y}" r="3.5"/>`;
- if(eq==='db')return `<circle class="eq" cx="${x}" cy="${y}" r="7"/><circle class="hole" cx="${x}" cy="${y}" r="2"/>`;
- if(eq==='handle')return `<circle class="eq" cx="${x}" cy="${y}" r="5"/>`;
- if(eq==='pad')return `<circle class="eq" cx="${x}" cy="${y}" r="7"/>`;
- if(eq==='plat')return `<line class="eqs" x1="${x-13}" y1="${y-13}" x2="${x+13}" y2="${y+13}" stroke-width="7"/>`;
+const F=v=>(+v).toFixed(1);
+/* Tapered limb: a quad between two end circles of radius ra and rb */
+function seg(a,b,ra,rb,c){const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
+ return `<path class="${c}" d="M${F(a[0]+nx*ra)} ${F(a[1]+ny*ra)}L${F(b[0]+nx*rb)} ${F(b[1]+ny*rb)}L${F(b[0]-nx*rb)} ${F(b[1]-ny*rb)}L${F(a[0]-nx*ra)} ${F(a[1]-ny*ra)}Z"/><circle class="${c}" cx="${F(a[0])}" cy="${F(a[1])}" r="${ra}"/><circle class="${c}" cx="${F(b[0])}" cy="${F(b[1])}" r="${rb}"/>`}
+const eqAt=(q,eq)=>{const[x,y]=q.map(F);
+ if(eq==='bar')return `<circle class="eq" cx="${x}" cy="${y}" r="12.5"/><circle class="eq2" cx="${x}" cy="${y}" r="8.5"/><circle class="hole" cx="${x}" cy="${y}" r="2.6"/>`;
+ if(eq==='db')return `<circle class="eq" cx="${x}" cy="${y}" r="7"/><circle class="eq2" cx="${x}" cy="${y}" r="4.2"/><circle class="hole" cx="${x}" cy="${y}" r="1.6"/>`;
+ if(eq==='handle')return `<circle class="eq" cx="${x}" cy="${y}" r="4.6"/>`;
+ if(eq==='pad')return `<circle class="eq" cx="${x}" cy="${y}" r="6.5"/><circle class="eq2" cx="${x}" cy="${y}" r="3.5"/>`;
+ if(eq==='plat')return `<line class="eqs" x1="${F(+x-13)}" y1="${F(+y-13)}" x2="${F(+x+13)}" y2="${F(+y+13)}" stroke-width="7"/>`;
  return '';};
-function man(P,I,eq){
- const m=I.m,mir=q=>[2*m.x-q[0],q[1]],foot=eq==='pad'||eq==='plat';let o='';
- if(I.cable){o+=`<line class="cab" x1="${P.w[0]}" y1="${P.w[1]}" x2="${I.cable[0]}" y2="${I.cable[1]}"/>`;
-  if(m&&m.a){const mw=mir(P.w),mc=mir(I.cable);o+=`<line class="cab" x1="${mw[0]}" y1="${mw[1]}" x2="${mc[0]}" y2="${mc[1]}"/>`}}
- if(m&&m.l)o+=L(mir(P.p),mir(P.k),13)+L(mir(P.k),mir(P.f),11);
- if(P.k2)o+=L(P.p,P.k2,13)+L(P.k2,P.f2,11);
- o+=L(P.p,P.k,13)+L(P.k,P.f,11);
- if(P.toe)o+=L(P.f,P.toe,7);
- o+=P.t?L([P.t[0],P.t[1]],[P.t[2],P.t[3]],22):L(P.s,P.p,16);
- o+=`<circle class="hd" cx="${P.h[0]}" cy="${P.h[1]}" r="11"/>`;
- if(m&&m.a)o+=L(mir(P.s),mir(P.e),10)+L(mir(P.e),mir(P.w),9)+(foot?'':eqAt(mir(P.w),eq));
- o+=L(P.s,P.e,10)+L(P.e,P.w,9);
- if(P.z)o+=`<line class="eqs" x1="${P.w[0]}" y1="${P.w[1]}" x2="${P.z[0]}" y2="${P.z[1]}" stroke-width="5"/><circle class="eq" cx="${P.z[0]}" cy="${P.z[1]}" r="7"/>`;
+/* Which body part each muscle label lights up */
+const TGT={'Pectoraux':'torso','Dos':'torso','Abdos':'torso','Trapèzes':'neck','Épaules':'delt',"Arrière d'épaule":'delt','Biceps':'uarm','Triceps':'uarm','Avant-bras':'farm','Quadriceps':'thigh','Ischios':'thigh','Mollets':'shin'};
+function man(P,I,eq,tg){
+ const m=I.m,mir=q=>[2*m.x-q[0],q[1]],foot=eq==='pad'||eq==='plat',k=(part,base)=>tg===part?'tg':base;let o='';
+ const toe=(f,dir)=>P.toe?null:(f[1]>=116&&!I.nf?[f[0]+9*dir,f[1]+1.5]:null);
+ if(I.cable){o+=`<line class="cab" x1="${F(P.w[0])}" y1="${F(P.w[1])}" x2="${I.cable[0]}" y2="${I.cable[1]}"/>`;
+  if(m&&m.a){const mw=mir(P.w),mc=mir(I.cable);o+=`<line class="cab" x1="${F(mw[0])}" y1="${F(mw[1])}" x2="${mc[0]}" y2="${mc[1]}"/>`}}
+ const leg=(p,kk,f,base,dir)=>{let r=seg(p,kk,7.6,5.4,k('thigh',base))+seg(kk,f,5.2,3.4,k('shin',base));const t=toe(f,dir);if(t)r+=seg(f,t,3.4,2.4,base);return r};
+ if(m&&m.l)o+=leg(mir(P.p),mir(P.k),mir(P.f),'fr',-1);
+ if(P.k2)o+=seg(P.p,P.k2,7.6,5.4,k('thigh','fr'))+seg(P.k2,P.f2,5.2,3.4,k('shin','fr'));
+ o+=leg(P.p,P.k,P.f,'sk',1);
+ if(P.toe)o+=seg(P.f,P.toe,3.4,2.4,'sk');
+ o+=P.t?seg([P.t[0],P.t[1]],[P.t[2],P.t[3]],12,9.5,k('torso','sk')):seg(P.s,P.p,10.5,8.6,k('torso','sk'));
+ const nk=[P.s[0]+(P.h[0]-P.s[0])*.55,P.s[1]+(P.h[1]-P.s[1])*.55];
+ o+=seg(P.s,nk,4.6,3.8,k('neck','sk'));
+ o+=`<circle class="sk" cx="${F(P.h[0])}" cy="${F(P.h[1])}" r="9.2"/>`;
+ const arm=(sh,el,wr,base)=>`<circle class="${k('delt',base)}" cx="${F(sh[0])}" cy="${F(sh[1])}" r="6.2"/>`+seg(sh,el,5,3.9,k('uarm',base))+seg(el,wr,3.9,2.9,k('farm',base))+`<circle class="${base}" cx="${F(wr[0])}" cy="${F(wr[1])}" r="3.4"/>`;
+ if(m&&m.a)o+=arm(mir(P.s),mir(P.e),mir(P.w),'sk')+(foot?'':eqAt(mir(P.w),eq));
+ o+=arm(P.s,P.e,P.w,'sk');
+ if(P.z)o+=`<line class="eqs" x1="${F(P.w[0])}" y1="${F(P.w[1])}" x2="${F(P.z[0])}" y2="${F(P.z[1])}" stroke-width="4.5"/><circle class="eq" cx="${F(P.z[0])}" cy="${F(P.z[1])}" r="7"/><circle class="eq2" cx="${F(P.z[0])}" cy="${F(P.z[1])}" r="4.2"/>`;
  o+=eqAt(foot?P.f:P.w,eq);
  return o;}
 const full=I=>({...I.a,...I.b});
 const lerp=(A,B,t)=>{const o={};for(const k in A)o[k]=A[k].map((v,i)=>v+(B[k][i]-v)*t);return o};
-function svg(ill,eq,i){const I=ILL[ill];
- return `<svg viewBox="0 0 200 140" aria-hidden="true">${I.nf?'':'<line class="floor" x1="8" y1="129.5" x2="192" y2="129.5"/>'}<g class="rig">${I.st||''}</g><g class="man ghost">${man(I.a,I,eq)}</g><g class="man live" data-i="${i}">${man(full(I),I,eq)}</g></svg>`;}
+function svg(ill,eq,i,tg){const I=ILL[ill];
+ return `<svg viewBox="0 0 200 140" aria-hidden="true">${I.nf?'':'<ellipse class="shadow" cx="100" cy="130" rx="62" ry="4"/><line class="floor" x1="8" y1="129.5" x2="192" y2="129.5"/>'}<g class="rig">${I.st||''}</g><g class="man ghost">${man(I.a,I,eq,'')}</g><g class="man live" data-i="${i}">${man(full(I),I,eq,tg)}</g></svg>`;}
 const MOON='<svg viewBox="0 0 220 160" aria-hidden="true"><circle cx="112" cy="78" r="50" fill="var(--panel2)"/><circle cx="96" cy="70" r="46" fill="var(--amber)"/><circle cx="118" cy="58" r="44" fill="var(--panel)"/><g fill="var(--ink)"><circle cx="40" cy="34" r="2.5"/><circle cx="182" cy="30" r="2"/><circle cx="170" cy="120" r="2.5"/><circle cx="54" cy="124" r="2"/><circle cx="196" cy="78" r="1.6"/></g><text x="150" y="52" fill="var(--muted)" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800" font-size="22">z</text><text x="164" y="38" fill="var(--muted)" font-family="Big Shoulders Display,Impact,sans-serif" font-weight="800" font-size="16">z</text></svg>';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cur=null,anim=[];
@@ -267,21 +309,36 @@ const pad=n=>String(n).padStart(2,'0');
 const TODAY=(d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`)(new Date());
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
 const hist={get(n){try{const v=JSON.parse(localStorage.getItem('loup:h:'+slug(n)));return Array.isArray(v)?v:[]}catch(e){return []}},set(n,v){try{localStorage.setItem('loup:h:'+slug(n),JSON.stringify(v.slice(-30)))}catch(e){}}};
-const fait={get(i){try{return localStorage.getItem('loup:fait:'+cur+':'+i)===TODAY}catch(e){return false}},set(i,on){try{on?localStorage.setItem('loup:fait:'+cur+':'+i,TODAY):localStorage.removeItem('loup:fait:'+cur+':'+i)}catch(e){}}};
+const isoOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const wkStart=iso=>{const d=new Date(iso+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return isoOf(d)};
+const WK=wkStart(TODAY);
+const LS={get(k){try{return localStorage.getItem('loup:'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('loup:'+k,v)}catch(e){}},del(k){try{localStorage.removeItem('loup:'+k)}catch(e){}}};
+/* A checkmark counts for the week it was made in (Monday to Sunday) */
+const fait={get(day,i){const v=LS.get('fait:'+day+':'+i);return !!v&&v>=WK&&v<=TODAY},set(day,i,on){on?LS.set('fait:'+day+':'+i,TODAY):LS.del('fait:'+day+':'+i)}};
+const weeks={get(){try{return JSON.parse(LS.get('semaines'))||{}}catch(e){return {}}},set(v){LS.set('semaines',JSON.stringify(v))}};
+const TRAIN=DAYS.filter(d=>d.ex.length);
+function snap(){const w=weeks.get();w[WK]={};for(const d of TRAIN)w[WK][d.id]={n:d.ex.filter((_,i)=>fait.get(d.id,i)).length,t:d.ex.length};weeks.set(w)}
+function score(e){e=e||{};let full=0,part=0,n=0,t=0;for(const d of TRAIN){const x=e[d.id]||{n:0,t:d.ex.length};n+=Math.min(x.n,x.t);t+=x.t;if(x.t&&x.n>=x.t)full++;else if(x.n>0)part++}return {full,part,days:TRAIN.length,pct:t?Math.round(100*n/t):0}}
+const dShort=iso=>new Date(iso+'T12:00').toLocaleDateString('fr-CA',{day:'numeric',month:'short'});
+const range=ws=>{const e=new Date(ws+'T12:00');e.setDate(e.getDate()+6);return `${dShort(ws)} au ${dShort(isoOf(e))}`};
+function renderScore(){const c=score(weeks.get()[WK]);
+ $('#score').innerHTML=`<div class="sc-main"><b>${c.full}<small> / ${c.days}</small></b><span>jours complets cette semaine</span></div><div class="sc-side"><div class="meter big" role="img" aria-label="${c.pct} % des exercices faits"><span style="width:${c.pct}%"></span></div><p><b>${c.pct} %</b> des exercices faits${c.part?` · ${c.part} jour${c.part>1?'s':''} commencé${c.part>1?'s':''}`:''}${c.full===c.days?' · semaine parfaite':''}</p><p class="rng">Semaine du ${range(WK)}</p></div>`;}
+function renderWeeks(){const w=weeks.get(),ks=Object.keys(w).sort().reverse().slice(0,8);
+ $('#wks').innerHTML=ks.map(k=>{const c=score(w[k]);return `<li class="wk${k===WK?' now':''}"><span class="l">${k===WK?'Cette semaine':range(k)}</span><span class="bar"><span style="width:${c.pct}%"></span></span><span class="r"><b>${c.full}/${c.days}</b> jours · ${c.pct} %</span></li>`}).join('');}
 const fmt=d=>d?new Date(d+'T12:00').toLocaleDateString('fr-CA',{weekday:'short',day:'numeric',month:'short'}):'avant';
 const sets=x=>x[5]||'4 × 8-10';
 function todayIdx(){return (new Date().getDay()+6)%7}
 function renderWeek(){const ti=todayIdx();
- $('#week').innerHTML=DAYS.map((d,i)=>`<button class="day" role="tab" id="t-${d.id}" aria-selected="${cur===d.id}" style="--dc:var(${d.c})" data-id="${d.id}">${i===ti?'<span class="today" title="Aujourd\'hui"></span>':''}<b>${d.ab}</b><i>${d.foc}</i><span class="dots">${d.ex.map(()=>'<span></span>').join('')}</span></button>`).join('');}
-function progress(d){const n=d.ex.filter((_,i)=>fait.get(i)).length;
+ $('#week').innerHTML=DAYS.map((d,i)=>`<button class="day" role="tab" id="t-${d.id}" aria-selected="${cur===d.id}" style="--dc:var(${d.c})" data-id="${d.id}">${i===ti?'<span class="today" title="Aujourd\'hui"></span>':''}<b>${d.ab}${d.ex.length&&d.ex.every((_,j)=>fait.get(d.id,j))?' ✓':''}</b><i>${d.foc}</i><span class="dots">${d.ex.map((_,j)=>`<span${fait.get(d.id,j)?'':' class="o"'}></span>`).join('')}</span></button>`).join('');}
+function progress(d){const n=d.ex.filter((_,i)=>fait.get(d.id,i)).length;
  const o=$('#prog');if(o){o.textContent=`${n} sur ${d.ex.length} fait${n>1?'s':''}`;$('#bar').style.width=(d.ex.length?100*n/d.ex.length:0)+'%'}}
 function histLine(name){const past=hist.get(name).filter(e=>e.d!==TODAY).slice(-3).reverse();
  return past.length?`<span class="hl">Dernières fois</span>${past.map(e=>`<span class="he"><b>${esc(e.c)} lb</b> ${fmt(e.d)}</span>`).join('')}`:'<span class="hl">Pas encore de charge notée</span>';}
 function renderDay(){const d=DAYS.find(x=>x.id===cur);const v=$('#dayview');v.style.setProperty('--dc',`var(${d.c})`);
  if(!d.ex.length){v.innerHTML=d.rest?`<div class="head"><div><h2>${d.nm} : <span>${d.rest.toLowerCase()}</span></h2><p class="mus">Pas de musculation aujourd'hui.</p></div></div><div class="rest">${MOON}<div><p>Soir de pickleball, donc pas de musculation. Le haut du corps se fait samedi.</p><p>Bois bien et dors bien : demain, c'est le haut du corps.</p></div></div>`:`<div class="head"><div><h2>${d.nm} : <span>repos</span></h2><p class="mus">Aucun exercice aujourd'hui.</p></div></div><div class="rest">${MOON}<div><p>Repos complet. Les muscles grossissent pendant la récupération, pas pendant l'entraînement.</p><p>Dors bien, mange assez de protéines et marche si tu as envie de bouger.</p></div></div>`;anim=[];return}
  v.innerHTML=`<div class="head"><div><h2>${d.nm} : <span>${d.foc.toLowerCase()}</span></h2><p class="mus">${d.mus} · ${d.ex.length} exercices</p></div><div class="prog"><div class="meter"><span id="bar"></span></div><output id="prog"></output><button class="btn" id="reset" type="button">Recommencer</button></div></div>
- <div class="grid">${d.ex.map((x,i)=>{const h=hist.get(x[0]),td=h.find(e=>e.d===TODAY),last=h.filter(e=>e.d!==TODAY).slice(-1)[0],on=fait.get(i);return `<article class="card${on?' done':''}" id="c${i}"><div class="fig"><span class="num">${i+1}</span>${svg(x[2],x[3],i)}</div><div class="cb"><h3>${esc(x[0])}</h3><div class="meta"><span class="m">${esc(x[1])}</span><span class="sr">${sets(x)}</span></div>${x[4]?`<p class="note">${esc(x[4])}</p>`:''}<p class="hist" id="h${i}">${histLine(x[0])}</p><div class="ctl"><label for="w-${d.id}-${i}">Aujourd'hui<input id="w-${d.id}-${i}" data-i="${i}" type="number" inputmode="decimal" min="0" step="2.5" placeholder="${last?esc(last.c):'0'}" value="${td?esc(td.c):''}">lb</label><button class="done-b" type="button" data-i="${i}" aria-pressed="${on}">${on?'Fait ✓':'Fait'}</button></div></div></article>`}).join('')}</div>`;
- anim=d.ex.map((x,i)=>({I:ILL[x[2]],eq:x[3],g:v.querySelector(`.live[data-i="${i}"]`),ph:i*.37}));
+ <div class="grid">${d.ex.map((x,i)=>{const h=hist.get(x[0]),td=h.find(e=>e.d===TODAY),last=h.filter(e=>e.d!==TODAY).slice(-1)[0],on=fait.get(d.id,i);return `<article class="card${on?' done':''}" id="c${i}"><div class="fig"><span class="num">${i+1}</span>${svg(x[2],x[3],i,TGT[x[1]]||'')}</div><div class="cb"><h3>${esc(x[0])}</h3><div class="meta"><span class="m">${esc(x[1])}</span><span class="sr">${sets(x)}</span></div>${x[4]?`<p class="note">${esc(x[4])}</p>`:''}<p class="hist" id="h${i}">${histLine(x[0])}</p><div class="ctl"><label for="w-${d.id}-${i}">Aujourd'hui<input id="w-${d.id}-${i}" data-i="${i}" type="number" inputmode="decimal" min="0" step="2.5" placeholder="${last?esc(last.c):'0'}" value="${td?esc(td.c):''}">lb</label><button class="done-b" type="button" data-i="${i}" aria-pressed="${on}">${on?'Fait ✓':'Fait'}</button></div></div></article>`}).join('')}</div>`;
+ anim=d.ex.map((x,i)=>({I:ILL[x[2]],eq:x[3],tg:TGT[x[1]]||'',g:v.querySelector(`.live[data-i="${i}"]`),ph:i*.37}));
  progress(d);}
 function renderAll(){$('#allc').innerHTML=DAYS.filter(d=>d.ex.length).map(d=>`<div class="blk" style="--dc:var(${d.c})"><h3><a href="#${d.id}">${d.nm}</a> <span>${d.foc}</span></h3><ul>${d.ex.map(x=>{const h=hist.get(x[0]),e=h[h.length-1];return `<li><span class="n">${esc(x[0])}</span>${e?`<span class="v"><b>${esc(e.c)} lb</b> ${e.d===TODAY?"aujourd'hui":fmt(e.d)}</span>`:'<span class="v none">aucune</span>'}</li>`}).join('')}</ul></div>`).join('');}
 function go(id){if(!DAYS.some(d=>d.id===id))id=DAYS[todayIdx()].id;cur=id;renderWeek();renderDay()}
@@ -290,15 +347,18 @@ $('#week').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='Arro
 $('#dayview').addEventListener('input',e=>{const t=e.target;if(!t.matches('input[data-i]'))return;const d=DAYS.find(x=>x.id===cur),name=d.ex[t.dataset.i][0];
  let h=hist.get(name).filter(x=>x.d!==TODAY);const v=t.value.trim();if(v!=='')h.push({d:TODAY,c:v});hist.set(name,h);renderAll()});
 $('#dayview').addEventListener('click',e=>{const d=DAYS.find(x=>x.id===cur);
- const b=e.target.closest('.done-b');if(b){const i=b.dataset.i,on=!fait.get(i);fait.set(i,on);b.setAttribute('aria-pressed',on);b.textContent=on?'Fait ✓':'Fait';$('#c'+i).classList.toggle('done',on);progress(d);return}
- if(e.target.id==='reset'){d.ex.forEach((_,i)=>fait.set(i,false));renderDay()}});
+ const b=e.target.closest('.done-b');if(b){const i=b.dataset.i,on=!fait.get(cur,i);fait.set(cur,i,on);b.setAttribute('aria-pressed',on);b.textContent=on?'Fait ✓':'Fait';$('#c'+i).classList.toggle('done',on);progress(d);snap();renderWeek();renderScore();renderWeeks();return}
+ if(e.target.id==='reset'){d.ex.forEach((_,i)=>fait.set(cur,i,false));snap();renderDay();renderWeek();renderScore();renderWeeks()}});
 try{if(!localStorage.getItem('loup:migre-dim')){for(let i=0;i<6;i++){const v=localStorage.getItem('loup:vendredi:'+i);if(v&&!localStorage.getItem('loup:dimanche:'+i))localStorage.setItem('loup:dimanche:'+i,v)}localStorage.setItem('loup:migre-dim','1')}}catch(e){}
 /* Charges notées avant l'historique : rangées par jour et position, samedi et dimanche ont été inversés */
 try{if(!localStorage.getItem('loup:migre-h')){for(const d of DAYS){const old=d.id==='samedi'?'dimanche':d.id==='dimanche'?'samedi':d.id;d.ex.forEach((x,i)=>{let o;try{o=JSON.parse(localStorage.getItem('loup:'+old+':'+i))}catch(e){}if(o&&o.c!==undefined&&String(o.c).trim()!==''&&!hist.get(x[0]).length)hist.set(x[0],[{d:'',c:String(o.c).trim()}])})}localStorage.setItem('loup:migre-h','1')}}catch(e){}
+/* Checkmarks made before the weekly score existed go into the week they were made in */
+try{if(!LS.get('migre-wk')){const w=weeks.get();for(const d of TRAIN)d.ex.forEach((_,i)=>{const v=LS.get('fait:'+d.id+':'+i);if(!v||!/^\d{4}-\d\d-\d\d$/.test(v))return;const ws=wkStart(v);if(ws>=WK)return;w[ws]=w[ws]||{};w[ws][d.id]=w[ws][d.id]||{n:0,t:d.ex.length};w[ws][d.id].n++});weeks.set(w);LS.set('migre-wk','1')}}catch(e){}
+snap();
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 go(location.hash.slice(1));
-renderAll();
-if(!reduce){const loop=ts=>{for(const a of anim){if(!a.g)continue;const x=(ts/2600+a.ph)%1,t=(1-Math.cos(x*2*Math.PI))/2;a.g.innerHTML=man(lerp(a.I.a,full(a.I),t),a.I,a.eq)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+renderAll();renderScore();renderWeeks();
+if(!reduce){const loop=ts=>{for(const a of anim){if(!a.g)continue;const x=(ts/2600+a.ph)%1,t=(1-Math.cos(x*2*Math.PI))/2;a.g.innerHTML=man(lerp(a.I.a,full(a.I),t),a.I,a.eq,a.tg)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 }
 </script>
 </body>
