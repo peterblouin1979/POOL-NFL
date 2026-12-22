@@ -102,9 +102,9 @@ svg .cab{stroke:var(--rig2);stroke-width:2}
 .fig.ph img{position:absolute;left:6%;top:5%;width:88%;height:90%;object-fit:contain}
 .fig.ph .b{opacity:0;animation:xf 3s ease-in-out infinite}
 .fig.ph .num{color:#5b6680;z-index:2}
-/* Black line art tinted by a screen-blended colour: green until done, red once done */
-.fig.ph::after{content:"";position:absolute;inset:0;background:#16a34a;mix-blend-mode:screen;pointer-events:none;z-index:1}
-.card.done .fig.ph::after{background:#e5484d}
+/* Black line art tinted by a screen-blended colour: red until done, green once done */
+.fig.ph::after{content:"";position:absolute;inset:0;background:#e5484d;mix-blend-mode:screen;pointer-events:none;z-index:1}
+.card.done .fig.ph::after{background:#16a34a}
 @keyframes xf{0%,30%{opacity:0}45%,80%{opacity:1}95%,100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.fig.ph .b{animation:none;opacity:1}}
 .reps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
