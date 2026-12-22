@@ -105,6 +105,14 @@ svg .cab{stroke:var(--rig2);stroke-width:2}
 .fig.ph .num{color:#5b6680;z-index:1}
 @keyframes xf{0%,30%{opacity:0}45%,80%{opacity:1}95%,100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.fig.ph .b{animation:none;opacity:1}}
+.reps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.reps span{color:var(--muted);font-size:.9rem;margin-right:4px}
+.reps span{min-width:7.2em}
+.rp{appearance:none;min-width:48px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:800 1.25rem/1 var(--display);cursor:pointer;padding:0 10px}
+.rp:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.rp[aria-pressed=true]{background:var(--dc);border-color:var(--dc);color:#0a0f1a}
+.next{margin:0;font-size:.92rem;color:var(--amber)}
+.next b{color:var(--amber)}
 .hist{margin:0;font-size:.9rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
 .hist .hl{width:100%;font-size:.84rem;color:var(--rig2)}
 .hist .he{white-space:nowrap}
@@ -172,7 +180,7 @@ svg .cab{stroke:var(--rig2);stroke-width:2}
   <section class="tips">
     <h2>Pour que ça marche</h2>
     <ul>
-      <li><b>Progression.</b> Quand tu réussis 4 séries de 10 avec une bonne technique, monte la charge la séance suivante.</li>
+      <li><b>Progression.</b> Après l'exercice, touche le nombre de séries réussies et les reps par série (par exemple 3 et 8). La prochaine fois, la page te le rappelle. Quand tu fais toutes tes séries au haut de la fourchette (4 × 10), elle te propose 5 lb de plus. Sinon, garde la charge et vise une rep ou une série de plus.</li>
       <li><b>Intensité.</b> Arrête chaque série en gardant une ou deux répétitions en réserve.</li>
       <li><b>Repos.</b> 2 à 3 minutes entre les séries des gros exercices (squat, développé, rowing), 60 à 90 secondes pour l'isolation.</li>
       <li><b>Échauffement.</b> 5 à 10 minutes de cardio léger, puis une ou deux séries légères sur le premier exercice.</li>
@@ -346,26 +354,38 @@ function renderWeeks(){const w=weeks.get(),ks=Object.keys(w).sort().reverse().sl
  $('#wks').innerHTML=ks.map(k=>{const c=score(w[k]);return `<li class="wk${k===WK?' now':''}"><span class="l">${k===WK?'Cette semaine':range(k)}</span><span class="bar"><span style="width:${c.pct}%"></span></span><span class="r"><b>${c.full}/${c.days}</b> jours · ${c.pct} %</span></li>`}).join('');}
 const fmt=d=>d?new Date(d+'T12:00').toLocaleDateString('fr-CA',{weekday:'short',day:'numeric',month:'short'}):'avant';
 const sets=x=>x[5]||'4 × 8-10';
+const rrange=x=>{const m=sets(x).match(/(\d+)\s*-\s*(\d+)/);return m?[+m[1],+m[2]]:[8,10]};
+const nsets=x=>{const m=sets(x).match(/^(\d+)/);return m?+m[1]:4};
+const reps=x=>{const[a,b]=rrange(x),o=[];for(let r=a;r<=b;r++)o.push(r);return o};
+const ent=e=>[e.c?`<b>${esc(e.c)} lb</b>`:'',e.s||e.r?`<b>${e.s||'?'} × ${e.r||'?'}</b>`:''].filter(Boolean).join(' · ');
+/* Double progression: same weight until every set reaches the top of the range, then +5 lb */
+const up=(x,e)=>!!e&&!!e.c&&(e.s||0)>=nsets(x)&&(e.r||0)>=rrange(x)[1];
+function nextStep(x,last){if(!last||!last.c||!last.r)return '';const[a,b]=rrange(x),n=nsets(x),w=+last.c,s=last.s||n;
+ if(up(x,{...last,s}))return `Prochaine fois : <b>${w+5} lb</b>, vise ${n} × ${a}`;
+ if(s<n)return `Prochaine fois : <b>${w} lb</b>, vise <b>${n} × ${last.r}</b>`;
+ return `Prochaine fois : <b>${w} lb</b>, vise <b>${n} × ${Math.min(last.r+1,b)}</b>`}
+function upd(name,patch){let h=hist.get(name),e=h.find(x=>x.d===TODAY);if(!e){e={d:TODAY,c:''};h.push(e)}Object.assign(e,patch);if(!e.r)delete e.r;if(!e.s)delete e.s;if(!e.c&&!e.r&&!e.s)h=h.filter(x=>x!==e);hist.set(name,h)}
 function todayIdx(){return (new Date().getDay()+6)%7}
 function renderWeek(){const ti=todayIdx();
  $('#week').innerHTML=DAYS.map((d,i)=>`<button class="day" role="tab" id="t-${d.id}" aria-selected="${cur===d.id}" style="--dc:var(${d.c})" data-id="${d.id}">${i===ti?'<span class="today" title="Aujourd\'hui"></span>':''}<b>${d.ab}${d.ex.length&&d.ex.every((_,j)=>fait.get(d.id,j))?' ✓':''}</b><i>${d.foc}</i><span class="dots">${d.ex.map((_,j)=>`<span${fait.get(d.id,j)?'':' class="o"'}></span>`).join('')}</span></button>`).join('');}
 function progress(d){const n=d.ex.filter((_,i)=>fait.get(d.id,i)).length;
  const o=$('#prog');if(o){o.textContent=`${n} sur ${d.ex.length} fait${n>1?'s':''}`;$('#bar').style.width=(d.ex.length?100*n/d.ex.length:0)+'%'}}
-function histLine(name){const past=hist.get(name).filter(e=>e.d!==TODAY).slice(-3).reverse();
- return past.length?`<span class="hl">Dernières fois</span>${past.map(e=>`<span class="he"><b>${esc(e.c)} lb</b> ${fmt(e.d)}</span>`).join('')}`:'<span class="hl">Pas encore de charge notée</span>';}
+function histLine(name){const past=hist.get(name).filter(e=>e.d!==TODAY&&(e.c||e.r||e.s)).slice(-3).reverse();
+ return past.length?`<span class="hl">Dernières fois</span>${past.map(e=>`<span class="he">${ent(e)} ${fmt(e.d)}</span>`).join('')}`:'<span class="hl">Pas encore de charge notée</span>';}
 function renderDay(){const d=DAYS.find(x=>x.id===cur);const v=$('#dayview');v.style.setProperty('--dc',`var(${d.c})`);
  if(!d.ex.length){v.innerHTML=d.rest?`<div class="head"><div><h2>${d.nm} : <span>${d.rest.toLowerCase()}</span></h2><p class="mus">Pas de musculation aujourd'hui.</p></div></div><div class="rest">${MOON}<div><p>Soir de pickleball, donc pas de musculation. Le haut du corps se fait samedi.</p><p>Bois bien et dors bien : demain, c'est le haut du corps.</p></div></div>`:`<div class="head"><div><h2>${d.nm} : <span>repos</span></h2><p class="mus">Aucun exercice aujourd'hui.</p></div></div><div class="rest">${MOON}<div><p>Repos complet. Les muscles grossissent pendant la récupération, pas pendant l'entraînement.</p><p>Dors bien, mange assez de protéines et marche si tu as envie de bouger.</p></div></div>`;anim=[];return}
  v.innerHTML=`<div class="head"><div><h2>${d.nm} : <span>${d.foc.toLowerCase()}</span></h2><p class="mus">${d.mus} · ${d.ex.length} exercices</p></div><div class="prog"><div class="meter"><span id="bar"></span></div><output id="prog"></output><button class="btn" id="reset" type="button">Recommencer</button></div></div>
- <div class="grid">${d.ex.map((x,i)=>{const h=hist.get(x[0]),td=h.find(e=>e.d===TODAY),last=h.filter(e=>e.d!==TODAY).slice(-1)[0],on=fait.get(d.id,i);return `<article class="card${on?' done':''}" id="c${i}">${IMG[x[0]]?`<div class="fig ph"><img class="a" src="programme-img/${IMG[x[0]][0]}" alt="" loading="lazy"><img class="b" src="programme-img/${IMG[x[0]][1]}" alt="Illustration : ${esc(x[0])}" loading="lazy"><span class="num">${i+1}</span></div>`:`<div class="fig"><span class="num">${i+1}</span>${svg(x[2],x[3],i,TGT[x[1]]||'')}</div>`}<div class="cb"><h3>${esc(x[0])}</h3><div class="meta"><span class="m">${esc(x[1])}</span><span class="sr">${sets(x)}</span></div>${x[4]?`<p class="note">${esc(x[4])}</p>`:''}<a class="demo" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[0]+' exercice musculation technique')}" target="_blank" rel="noopener">Voir une vidéo de l'exercice</a><p class="hist" id="h${i}">${histLine(x[0])}</p><div class="ctl"><label for="w-${d.id}-${i}">Aujourd'hui<input id="w-${d.id}-${i}" data-i="${i}" type="number" inputmode="decimal" min="0" step="2.5" placeholder="${last?esc(last.c):'0'}" value="${td?esc(td.c):''}">lb</label><button class="done-b" type="button" data-i="${i}" aria-pressed="${on}">${on?'Fait ✓':'Fait'}</button></div></div></article>`}).join('')}</div>`;
+ <div class="grid">${d.ex.map((x,i)=>{const h=hist.get(x[0]),td=h.find(e=>e.d===TODAY),last=h.filter(e=>e.d!==TODAY&&e.c).slice(-1)[0],nx=nextStep(x,last),sug=last?(up(x,{...last,s:last.s||nsets(x)})?+last.c+5:last.c):'0',on=fait.get(d.id,i);return `<article class="card${on?' done':''}" id="c${i}">${IMG[x[0]]?`<div class="fig ph"><img class="a" src="programme-img/${IMG[x[0]][0]}" alt="" loading="lazy"><img class="b" src="programme-img/${IMG[x[0]][1]}" alt="Illustration : ${esc(x[0])}" loading="lazy"><span class="num">${i+1}</span></div>`:`<div class="fig"><span class="num">${i+1}</span>${svg(x[2],x[3],i,TGT[x[1]]||'')}</div>`}<div class="cb"><h3>${esc(x[0])}</h3><div class="meta"><span class="m">${esc(x[1])}</span><span class="sr">${sets(x)}</span></div>${x[4]?`<p class="note">${esc(x[4])}</p>`:''}<a class="demo" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[0]+' exercice musculation technique')}" target="_blank" rel="noopener">Voir une vidéo de l'exercice</a><p class="hist" id="h${i}">${histLine(x[0])}</p>${nx?`<p class="next">${nx}</p>`:''}<div class="reps" role="group" aria-label="Séries réussies"><span>Séries faites</span>${Array.from({length:nsets(x)},(_,k)=>k+1).map(n=>`<button type="button" class="rp" data-i="${i}" data-k="s" data-v="${n}" aria-pressed="${!!(td&&td.s===n)}">${n}</button>`).join('')}</div><div class="reps" role="group" aria-label="Répétitions par série"><span>Reps par série</span>${reps(x).map(r=>`<button type="button" class="rp" data-i="${i}" data-k="r" data-v="${r}" aria-pressed="${!!(td&&td.r===r)}">${r}</button>`).join('')}</div><div class="ctl"><label for="w-${d.id}-${i}">Aujourd'hui<input id="w-${d.id}-${i}" data-i="${i}" type="number" inputmode="decimal" min="0" step="2.5" placeholder="${esc(sug)}" value="${td&&td.c?esc(td.c):''}">lb</label><button class="done-b" type="button" data-i="${i}" aria-pressed="${on}">${on?'Fait ✓':'Fait'}</button></div></div></article>`}).join('')}</div>`;
  anim=d.ex.filter(x=>!IMG[x[0]]).map(x=>d.ex.indexOf(x)).map(i=>({x:d.ex[i],i})).map(({x,i})=>({I:ILL[x[2]],eq:x[3],tg:TGT[x[1]]||'',g:v.querySelector(`.live[data-i="${i}"]`),ph:i*.37}));
  progress(d);}
-function renderAll(){$('#allc').innerHTML=DAYS.filter(d=>d.ex.length).map(d=>`<div class="blk" style="--dc:var(${d.c})"><h3><a href="#${d.id}">${d.nm}</a> <span>${d.foc}</span></h3><ul>${d.ex.map(x=>{const h=hist.get(x[0]),e=h[h.length-1];return `<li><span class="n">${esc(x[0])}</span>${e?`<span class="v"><b>${esc(e.c)} lb</b> ${e.d===TODAY?"aujourd'hui":fmt(e.d)}</span>`:'<span class="v none">aucune</span>'}</li>`}).join('')}</ul></div>`).join('');}
+function renderAll(){$('#allc').innerHTML=DAYS.filter(d=>d.ex.length).map(d=>`<div class="blk" style="--dc:var(${d.c})"><h3><a href="#${d.id}">${d.nm}</a> <span>${d.foc}</span></h3><ul>${d.ex.map(x=>{const h=hist.get(x[0]).filter(e=>e.c||e.r||e.s),e=h[h.length-1];return `<li><span class="n">${esc(x[0])}</span>${e?`<span class="v">${ent(e)} ${e.d===TODAY?"aujourd'hui":fmt(e.d)}</span>`:'<span class="v none">aucune</span>'}</li>`}).join('')}</ul></div>`).join('');}
 function go(id){if(!DAYS.some(d=>d.id===id))id=DAYS[todayIdx()].id;cur=id;renderWeek();renderDay()}
 $('#week').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;if(location.hash!=='#'+b.dataset.id)location.hash=b.dataset.id;else go(b.dataset.id)});
 $('#week').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=DAYS.findIndex(d=>d.id===cur),n=(i+(e.key==='ArrowRight'?1:6))%7;location.hash=DAYS[n].id;setTimeout(()=>$('#t-'+DAYS[n].id)?.focus(),0)});
 $('#dayview').addEventListener('input',e=>{const t=e.target;if(!t.matches('input[data-i]'))return;const d=DAYS.find(x=>x.id===cur),name=d.ex[t.dataset.i][0];
- let h=hist.get(name).filter(x=>x.d!==TODAY);const v=t.value.trim();if(v!=='')h.push({d:TODAY,c:v});hist.set(name,h);renderAll()});
+ upd(name,{c:t.value.trim()});renderAll()});
 $('#dayview').addEventListener('click',e=>{const d=DAYS.find(x=>x.id===cur);
+ const rp=e.target.closest('.rp');if(rp){const i=+rp.dataset.i,k=rp.dataset.k,v=+rp.dataset.v,on=rp.getAttribute('aria-pressed')!=='true';upd(d.ex[i][0],{[k]:on?v:0});rp.parentNode.querySelectorAll('.rp').forEach(b=>b.setAttribute('aria-pressed',b===rp&&on));renderAll();return}
  const b=e.target.closest('.done-b');if(b){const i=b.dataset.i,on=!fait.get(cur,i);fait.set(cur,i,on);b.setAttribute('aria-pressed',on);b.textContent=on?'Fait ✓':'Fait';$('#c'+i).classList.toggle('done',on);progress(d);snap();renderWeek();renderScore();renderWeeks();return}
  if(e.target.id==='reset'){d.ex.forEach((_,i)=>fait.set(cur,i,false));snap();renderDay();renderWeek();renderScore();renderWeeks()}});
 try{if(!localStorage.getItem('loup:migre-dim')){for(let i=0;i<6;i++){const v=localStorage.getItem('loup:vendredi:'+i);if(v&&!localStorage.getItem('loup:dimanche:'+i))localStorage.setItem('loup:dimanche:'+i,v)}localStorage.setItem('loup:migre-dim','1')}}catch(e){}
