@@ -114,6 +114,23 @@ svg .cab{stroke:var(--rig2);stroke-width:2}
 .rp[aria-pressed=true]{background:var(--dc);border-color:var(--dc);color:#0a0f1a}
 .next{margin:0;font-size:.92rem;color:var(--amber)}
 .next b{color:var(--amber)}
+.go{appearance:none;flex:1;min-height:48px;border-radius:10px;border:0;background:var(--amber);color:#0a0f1a;font:800 1.15rem/1 var(--display);text-transform:uppercase;cursor:pointer;padding:0 12px}
+.go:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ov{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;text-align:center;padding:24px}
+.ov[hidden]{display:none}
+#ovrun[hidden],#ovres[hidden]{display:none}
+#ovres p b{white-space:nowrap}
+#ovrun{position:relative;display:grid;justify-items:center;gap:18px;width:min(86vw,420px)}
+.ring{width:100%;height:auto;transform:rotate(-90deg)}
+.rbg{fill:none;stroke:var(--panel2);stroke-width:6}
+.rfg{fill:none;stroke:var(--amber);stroke-width:6;stroke-linecap:round;stroke-dasharray:289.03;stroke-dashoffset:0}
+.ovn{position:absolute;top:0;left:0;right:0;aspect-ratio:1;display:grid;place-items:center;font:900 clamp(6rem,34vw,13rem)/1 var(--display);font-variant-numeric:tabular-nums}
+.ovl{margin:0;color:var(--muted);font-size:1.1rem}
+.ovb{appearance:none;min-height:60px;min-width:min(80vw,320px);border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:800 1.4rem/1 var(--display);text-transform:uppercase;cursor:pointer}
+.ovb.ok{background:var(--amber);color:#0a0f1a;border:0}
+.ovb:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+#ovres h2{font-size:clamp(2.6rem,10vw,4rem);color:var(--amber)}
+#ovres p{font-size:1.25rem;margin:14px 0 28px}
 .hist{margin:0;font-size:.9rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
 .hist .hl{width:100%;font-size:.84rem;color:var(--rig2)}
 .hist .he{white-space:nowrap}
@@ -178,6 +195,10 @@ svg .cab{stroke:var(--rig2);stroke-width:2}
     <p class="mus">La dernière charge notée pour chaque exercice, tous les jours ensemble.</p>
     <div class="allc" id="allc"></div>
   </section>
+  <div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-label="Chrono de suspension">
+    <div id="ovrun"><svg viewBox="0 0 100 100" class="ring" aria-hidden="true"><circle cx="50" cy="50" r="46" class="rbg"/><circle cx="50" cy="50" r="46" class="rfg" id="ovr"/></svg><div class="ovn" id="ovn" aria-live="assertive">5</div><p class="ovl" id="ovl">Accroche-toi à la barre</p><button class="ovb" id="ovstop" type="button">J'ai lâché</button></div>
+    <div id="ovres" hidden><h2></h2><p></p><button class="ovb ok" id="ovclose" type="button">Fermer</button></div>
+  </div>
   <section class="tips">
     <h2>Pour que ça marche</h2>
     <ul>
@@ -186,6 +207,7 @@ svg .cab{stroke:var(--rig2);stroke-width:2}
       <li><b>Repos.</b> 2 à 3 minutes entre les séries des gros exercices (squat, développé, rowing), 60 à 90 secondes pour l'isolation.</li>
       <li><b>Échauffement.</b> 5 à 10 minutes de cardio léger, puis une ou deux séries légères sur le premier exercice.</li>
       <li><b>Manque de temps.</b> Passe à 3 séries par exercice : c'est encore très efficace.</li>
+      <li><b>Suspension à la barre.</b> Lundi, mercredi et samedi. Tu commences à 30 secondes, et chaque fois que tu tiens jusqu'au bout, le chrono suivant monte de 5 secondes.</li>
       <li><b>Douleur articulaire.</b> Ce n'est pas de la fatigue musculaire : change d'exercice et consulte au besoin.</li>
     </ul>
   </section>
@@ -243,7 +265,8 @@ const DAYS=[
   ['Élévations latérales haltères','Épaules','lat','db'],
   ['Extension triceps à la poulie','Triceps','pushdown','handle','Avec la corde.'],
   ['Barre au front','Triceps','skull','bar'],
-  ['Haussements d\'épaules barre','Trapèzes','shrug','bar','Barre tenue devant les cuisses. Monte les épaules droit vers les oreilles, tiens 1 seconde, redescends lentement.']]},
+  ['Haussements d\'épaules barre','Trapèzes','shrug','bar','Barre tenue devant les cuisses. Monte les épaules droit vers les oreilles, tiens 1 seconde, redescends lentement.'],
+  ['Suspension à la barre','Prise','hang','',"Accroche-toi à la barre de traction, bras tendus, épaules engagées. Tiens jusqu'à la fin du chrono.",'Chrono']]},
  {id:'mardi',nm:'Mardi',ab:'Mar',foc:'Tirage',mus:"Dos, biceps, arrière d'épaule et avant-bras",c:'--pull',ex:[
   ['Tirage vertical à la poulie','Dos','pulldown','handle'],
   ['Rowing barre','Dos','row','bar'],
@@ -261,7 +284,8 @@ const DAYS=[
   ['Mollets debout','Mollets','calf','db','Beaucoup préfèrent 12 à 15 répétitions ici.'],
   ['Crunch à la poulie','Abdos','cablecrunch','handle','Ou 12 à 15 répétitions.'],
   ['Extension triceps nuque haltère','Triceps','ohext','db'],
-  ['Pushdown barre droite','Triceps','pushdown','handle']]},
+  ['Pushdown barre droite','Triceps','pushdown','handle'],
+  ['Suspension à la barre','Prise','hang','',"Accroche-toi à la barre de traction, bras tendus, épaules engagées. Tiens jusqu'à la fin du chrono.",'Chrono']]},
  {id:'jeudi',nm:'Jeudi',ab:'Jeu',foc:'Repos',mus:'Repos complet',c:'--rest',ex:[]},
  {id:'vendredi',nm:'Vendredi',ab:'Ven',foc:'Pickleball',mus:'Pickleball',c:'--rest',rest:'Pickleball',ex:[]},
  {id:'samedi',nm:'Samedi',ab:'Sam',foc:'Haut du corps',mus:"Pectoraux, dos, épaules, arrière d'épaule et trapèzes",c:'--upper',ex:[
@@ -272,7 +296,8 @@ const DAYS=[
   ['Développé épaules à la machine','Épaules','ohp','handle'],
   ['Élévations latérales lentes','Épaules','lat','db','Avec haltères. Monte en 1 seconde, descends en 3 secondes pour varier de lundi.'],
   ['Haussements d\'épaules haltères','Trapèzes','shrug','db','Monte les épaules droit vers les oreilles, tiens 1 seconde, redescends lentement. Sans rouler les épaules.'],
-  ['Oiseau','Arrière d\'épaule','birds','db','Deuxième séance de la semaine pour l\'arrière des épaules.','3 × 8-10']]},
+  ['Oiseau','Arrière d\'épaule','birds','db','Deuxième séance de la semaine pour l\'arrière des épaules.','3 × 8-10'],
+  ['Suspension à la barre','Prise','hang','',"Accroche-toi à la barre de traction, bras tendus, épaules engagées. Tiens jusqu'à la fin du chrono.",'Chrono']]},
  {id:'dimanche',nm:'Dimanche',ab:'Dim',foc:'Jambes et bras',mus:'Focus ischios, plus fessiers, biceps, mollets et abdos',c:'--legs',ex:[
   ['Soulevé de terre jambes tendues','Ischios','rdl','bar',"Dos plat, descends jusqu'à sentir l'étirement derrière les cuisses."],
   ['Pont fessier avec charge','Fessiers','rdl','bar',"Couché sur le dos, une barre ou une haltère sur les hanches. Pousse avec les talons et serre les fesses en haut 1 seconde. Plus fort : le haut du dos appuyé sur un banc (hip thrust)."],
@@ -303,7 +328,7 @@ const eqAt=(q,eq)=>{const[x,y]=q.map(F);
  if(eq==='plat')return `<line class="eqs" x1="${F(+x-13)}" y1="${F(+y-13)}" x2="${F(+x+13)}" y2="${F(+y+13)}" stroke-width="7"/>`;
  return '';};
 /* Which body part each muscle label lights up */
-const IMG={"Curl inversé haltères":["biceps-curl-reverse-with-dumbbells-1.png","biceps-curl-reverse-with-dumbbells-2.png"],"Curl Zottman":["zottman-curl-with-dumbbells-1.png","zottman-curl-with-dumbbells-2.png"],"Pont fessier avec charge":["bridging-1.png","bridging-2.png"],"Développé couché barre": ["bench-press-1.png", "bench-press-2.png"], "Développé incliné haltères": ["dumbbell-incline-bench-press-1.png", "dumbbell-incline-bench-press-2.png"], "Écarté couché haltères": ["dumbbell-flys-1.png", "dumbbell-flys-2.png"], "Développé épaules haltères assis": ["dumbbell-shoulder-press-1.png", "dumbbell-shoulder-press-2.png"], "Élévations latérales haltères": ["lateral-dumbbell-raises-1.png", "lateral-dumbbell-raises-2.png"], "Extension triceps à la poulie": ["triceps-pushdown-with-rope-and-cable-1.png", "triceps-pushdown-with-rope-and-cable-2.png"], "Barre au front": ["lying-triceps-press-with-barbell-1.png", "lying-triceps-press-with-barbell-2.png"], "Tirage vertical à la poulie": ["wide-grip-lat-pull-down-1.png", "wide-grip-lat-pull-down-2.png"], "Rowing barre": ["reverse-grips-bent-over-barbell-rows-1.png", "reverse-grips-bent-over-barbell-rows-2.png"], "Rowing assis à la poulie": ["seated-cable-rows-1.png", "seated-cable-rows-2.png"], "Curl haltères": ["biceps-curl-with-dumbbell-1.png", "biceps-curl-with-dumbbell-2.png"], "Curl marteau": ["bicep-hammer-curl-with-dumbbell-1.png", "bicep-hammer-curl-with-dumbbell-2.png"], "Oiseau": ["bent-over-rear-deltoid-raise-with-head-on-bench-1.png", "bent-over-rear-deltoid-raise-with-head-on-bench-2.png"], "Squat": ["barbell-squat-1.png", "barbell-squat-2.png"], "Fentes bulgares haltères": ["dumbbell-lunges-1.png", "dumbbell-lunges-2.png"], "Extension de jambes": ["leg-extensions-1.png", "leg-extensions-2.png"], "Leg curl couché": ["lying-leg-curl-machine-1.png", "lying-leg-curl-machine-2.png"], "Mollets debout": ["standing-barbell-calf-raise-1.png", "standing-barbell-calf-raise-2.png"], "Crunch à la poulie": ["seated-ab-crunch-with-cable-1.png", "seated-ab-crunch-with-cable-2.png"], "Haussements d'épaules barre": ["barbell-shrugs-1.png", "barbell-shrugs-2.png"], "Développé incliné barre": ["incline-bench-press-1.png", "incline-bench-press-2.png"], "Écarté à la machine": ["butterfly-machine-1.png", "butterfly-machine-2.png"], "Tractions": ["pull-ups-1.png", "pull-ups-2.png"], "Rowing un bras haltère": ["rear-deltoid-row-dumbbell-1.png", "rear-deltoid-row-dumbbell-2.png"], "Développé épaules à la machine": ["seated-shoulder-press-machine-1.png", "seated-shoulder-press-machine-2.png"], "Élévations latérales lentes": ["lateral-dumbbell-raises-1.png", "lateral-dumbbell-raises-2.png"], "Haussements d'épaules haltères": ["shoulder-shrugs-1.png", "shoulder-shrugs-2.png"], "Soulevé de terre jambes tendues": ["romanian-dead-lift-1.png", "romanian-dead-lift-2.png"], "Extension triceps nuque haltère": ["seated-triceps-press-with-dumbbell-1.png", "seated-triceps-press-with-dumbbell-2.png"], "Pushdown barre droite": ["triceps-pushdown-with-cable-1.png", "triceps-pushdown-with-cable-2.png"], "Curl incliné haltères": ["0214-relaxation.svg", "0214-tension.svg"]};
+const IMG={"Suspension à la barre":["pull-ups-1.png","pull-ups-1.png"],"Curl inversé haltères":["biceps-curl-reverse-with-dumbbells-1.png","biceps-curl-reverse-with-dumbbells-2.png"],"Curl Zottman":["zottman-curl-with-dumbbells-1.png","zottman-curl-with-dumbbells-2.png"],"Pont fessier avec charge":["bridging-1.png","bridging-2.png"],"Développé couché barre": ["bench-press-1.png", "bench-press-2.png"], "Développé incliné haltères": ["dumbbell-incline-bench-press-1.png", "dumbbell-incline-bench-press-2.png"], "Écarté couché haltères": ["dumbbell-flys-1.png", "dumbbell-flys-2.png"], "Développé épaules haltères assis": ["dumbbell-shoulder-press-1.png", "dumbbell-shoulder-press-2.png"], "Élévations latérales haltères": ["lateral-dumbbell-raises-1.png", "lateral-dumbbell-raises-2.png"], "Extension triceps à la poulie": ["triceps-pushdown-with-rope-and-cable-1.png", "triceps-pushdown-with-rope-and-cable-2.png"], "Barre au front": ["lying-triceps-press-with-barbell-1.png", "lying-triceps-press-with-barbell-2.png"], "Tirage vertical à la poulie": ["wide-grip-lat-pull-down-1.png", "wide-grip-lat-pull-down-2.png"], "Rowing barre": ["reverse-grips-bent-over-barbell-rows-1.png", "reverse-grips-bent-over-barbell-rows-2.png"], "Rowing assis à la poulie": ["seated-cable-rows-1.png", "seated-cable-rows-2.png"], "Curl haltères": ["biceps-curl-with-dumbbell-1.png", "biceps-curl-with-dumbbell-2.png"], "Curl marteau": ["bicep-hammer-curl-with-dumbbell-1.png", "bicep-hammer-curl-with-dumbbell-2.png"], "Oiseau": ["bent-over-rear-deltoid-raise-with-head-on-bench-1.png", "bent-over-rear-deltoid-raise-with-head-on-bench-2.png"], "Squat": ["barbell-squat-1.png", "barbell-squat-2.png"], "Fentes bulgares haltères": ["dumbbell-lunges-1.png", "dumbbell-lunges-2.png"], "Extension de jambes": ["leg-extensions-1.png", "leg-extensions-2.png"], "Leg curl couché": ["lying-leg-curl-machine-1.png", "lying-leg-curl-machine-2.png"], "Mollets debout": ["standing-barbell-calf-raise-1.png", "standing-barbell-calf-raise-2.png"], "Crunch à la poulie": ["seated-ab-crunch-with-cable-1.png", "seated-ab-crunch-with-cable-2.png"], "Haussements d'épaules barre": ["barbell-shrugs-1.png", "barbell-shrugs-2.png"], "Développé incliné barre": ["incline-bench-press-1.png", "incline-bench-press-2.png"], "Écarté à la machine": ["butterfly-machine-1.png", "butterfly-machine-2.png"], "Tractions": ["pull-ups-1.png", "pull-ups-2.png"], "Rowing un bras haltère": ["rear-deltoid-row-dumbbell-1.png", "rear-deltoid-row-dumbbell-2.png"], "Développé épaules à la machine": ["seated-shoulder-press-machine-1.png", "seated-shoulder-press-machine-2.png"], "Élévations latérales lentes": ["lateral-dumbbell-raises-1.png", "lateral-dumbbell-raises-2.png"], "Haussements d'épaules haltères": ["shoulder-shrugs-1.png", "shoulder-shrugs-2.png"], "Soulevé de terre jambes tendues": ["romanian-dead-lift-1.png", "romanian-dead-lift-2.png"], "Extension triceps nuque haltère": ["seated-triceps-press-with-dumbbell-1.png", "seated-triceps-press-with-dumbbell-2.png"], "Pushdown barre droite": ["triceps-pushdown-with-cable-1.png", "triceps-pushdown-with-cable-2.png"], "Curl incliné haltères": ["0214-relaxation.svg", "0214-tension.svg"]};
 const TGT={'Fessiers':'thigh','Pectoraux':'torso','Dos':'torso','Abdos':'torso','Trapèzes':'neck','Épaules':'delt',"Arrière d'épaule":'delt','Biceps':'uarm','Triceps':'uarm','Avant-bras':'farm','Quadriceps':'thigh','Ischios':'thigh','Mollets':'shin'};
 function man(P,I,eq,tg){
  const m=I.m,mir=q=>[2*m.x-q[0],q[1]],foot=eq==='pad'||eq==='plat',k=(part,base)=>tg===part?'tg':base;let o='';
@@ -358,7 +383,7 @@ const sets=x=>x[5]||'4 × 8-10';
 const rrange=x=>{const m=sets(x).match(/(\d+)\s*-\s*(\d+)/);return m?[+m[1],+m[2]]:[8,10]};
 const nsets=x=>{const m=sets(x).match(/^(\d+)/);return m?+m[1]:4};
 const reps=x=>{const[a,b]=rrange(x),o=[];for(let r=a;r<=b;r++)o.push(r);return o};
-const ent=e=>[e.c?`<b>${esc(e.c)} lb</b>`:'',e.s||e.r?`<b>${e.s||'?'} × ${e.r||'?'}</b>`:''].filter(Boolean).join(' · ');
+const ent=e=>e.h!=null?`<b>${e.h} s</b>${e.h>=e.t?' ✓':` / ${e.t} s`}`:[e.c?`<b>${esc(e.c)} lb</b>`:'',e.s||e.r?`<b>${e.s||'?'} × ${e.r||'?'}</b>`:''].filter(Boolean).join(' · ');
 /* Double progression: same weight until every set reaches the top of the range, then +5 lb */
 const up=(x,e)=>!!e&&!!e.c&&(e.s||0)>=nsets(x)&&(e.r||0)>=rrange(x)[1];
 function nextStep(x,last){if(!last||!last.c||!last.r)return '';const[a,b]=rrange(x),n=nsets(x),w=+last.c,s=last.s||n;
@@ -371,21 +396,54 @@ function renderWeek(){const ti=todayIdx();
  $('#week').innerHTML=DAYS.map((d,i)=>`<button class="day" role="tab" id="t-${d.id}" aria-selected="${cur===d.id}" style="--dc:var(${d.c})" data-id="${d.id}">${i===ti?'<span class="today" title="Aujourd\'hui"></span>':''}<b>${d.ab}${d.ex.length&&d.ex.every((_,j)=>fait.get(d.id,j))?' ✓':''}</b><i>${d.foc}</i><span class="dots">${d.ex.map((_,j)=>`<span${fait.get(d.id,j)?'':' class="o"'}></span>`).join('')}</span></button>`).join('');}
 function progress(d){const n=d.ex.filter((_,i)=>fait.get(d.id,i)).length;
  const o=$('#prog');if(o){o.textContent=`${n} sur ${d.ex.length} fait${n>1?'s':''}`;$('#bar').style.width=(d.ex.length?100*n/d.ex.length:0)+'%'}}
-function histLine(name){const past=hist.get(name).filter(e=>e.d!==TODAY&&(e.c||e.r||e.s)).slice(-3).reverse();
+const HANG0=30,HANGSTEP=5;
+function hangTarget(name){const past=hist.get(name).filter(e=>e.d!==TODAY&&e.h!=null);const l=past[past.length-1];return !l?HANG0:(l.h>=l.t?l.t+HANGSTEP:l.t)}
+function hangBody(x,i,td,on){const T=hangTarget(x[0]);
+ return `<p class="hist">${histLine(x[0])}</p><p class="next">${td&&td.h!=null?(td.h>=td.t?`Réussi aujourd'hui : <b>${td.h} s</b>. Prochaine fois : <b>${td.t+HANGSTEP} s</b>`:`Aujourd'hui : <b>${td.h} s sur ${td.t}</b>. Prochaine fois : encore <b>${td.t} s</b>`):`Objectif aujourd'hui : <b>${T} secondes</b>`}</p><div class="ctl"><button class="go" type="button" data-hang="${i}">${td&&td.h!=null?'Refaire':'Démarrer'} le chrono · ${T} s</button><button class="done-b" type="button" data-i="${i}" aria-pressed="${on}">${on?'Fait ✓':'Fait'}</button></div>`}
+function histLine(name){const past=hist.get(name).filter(e=>e.d!==TODAY&&(e.c||e.r||e.s||e.h!=null)).slice(-3).reverse();
  return past.length?`<span class="hl">Dernières fois</span>${past.map(e=>`<span class="he">${ent(e)} ${fmt(e.d)}</span>`).join('')}`:'<span class="hl">Pas encore de charge notée</span>';}
 function renderDay(){const d=DAYS.find(x=>x.id===cur);const v=$('#dayview');v.style.setProperty('--dc',`var(${d.c})`);
  if(!d.ex.length){v.innerHTML=d.rest?`<div class="head"><div><h2>${d.nm} : <span>${d.rest.toLowerCase()}</span></h2><p class="mus">Pas de musculation aujourd'hui.</p></div></div><div class="rest">${MOON}<div><p>Soir de pickleball, donc pas de musculation. Le haut du corps se fait samedi.</p><p>Bois bien et dors bien : demain, c'est le haut du corps.</p></div></div>`:`<div class="head"><div><h2>${d.nm} : <span>repos</span></h2><p class="mus">Aucun exercice aujourd'hui.</p></div></div><div class="rest">${MOON}<div><p>Repos complet. Les muscles grossissent pendant la récupération, pas pendant l'entraînement.</p><p>Dors bien, mange assez de protéines et marche si tu as envie de bouger.</p></div></div>`;anim=[];return}
  v.innerHTML=`<div class="head"><div><h2>${d.nm} : <span>${d.foc.toLowerCase()}</span></h2><p class="mus">${d.mus} · ${d.ex.length} exercices</p></div><div class="prog"><div class="meter"><span id="bar"></span></div><output id="prog"></output><button class="btn" id="reset" type="button">Recommencer</button></div></div>
- <div class="grid">${d.ex.map((x,i)=>{const h=hist.get(x[0]),td=h.find(e=>e.d===TODAY),last=h.filter(e=>e.d!==TODAY&&e.c).slice(-1)[0],nx=nextStep(x,last),sug=last?(up(x,{...last,s:last.s||nsets(x)})?+last.c+5:last.c):'0',on=fait.get(d.id,i);return `<article class="card${on?' done':''}" id="c${i}">${IMG[x[0]]?`<div class="fig ph"><img class="a" src="programme-img/${IMG[x[0]][0]}" alt="" loading="lazy"><img class="b" src="programme-img/${IMG[x[0]][1]}" alt="Illustration : ${esc(x[0])}" loading="lazy"><span class="num">${i+1}</span></div>`:`<div class="fig"><span class="num">${i+1}</span>${svg(x[2],x[3],i,TGT[x[1]]||'')}</div>`}<div class="cb"><h3>${esc(x[0])}</h3><div class="meta"><span class="m">${esc(x[1])}</span><span class="sr">${sets(x)}</span></div>${x[4]?`<p class="note">${esc(x[4])}</p>`:''}<a class="demo" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[0]+' exercice musculation technique')}" target="_blank" rel="noopener">Voir une vidéo de l'exercice</a><p class="hist" id="h${i}">${histLine(x[0])}</p>${nx?`<p class="next">${nx}</p>`:''}<div class="reps" role="group" aria-label="Séries réussies"><span>Séries faites</span>${Array.from({length:nsets(x)},(_,k)=>k+1).map(n=>`<button type="button" class="rp" data-i="${i}" data-k="s" data-v="${n}" aria-pressed="${!!(td&&td.s===n)}">${n}</button>`).join('')}</div><div class="reps" role="group" aria-label="Répétitions par série"><span>Reps par série</span>${reps(x).map(r=>`<button type="button" class="rp" data-i="${i}" data-k="r" data-v="${r}" aria-pressed="${!!(td&&td.r===r)}">${r}</button>`).join('')}</div><div class="ctl"><label for="w-${d.id}-${i}">Aujourd'hui<input id="w-${d.id}-${i}" data-i="${i}" type="number" inputmode="decimal" min="0" step="2.5" placeholder="${esc(sug)}" value="${td&&td.c?esc(td.c):''}">lb</label><button class="done-b" type="button" data-i="${i}" aria-pressed="${on}">${on?'Fait ✓':'Fait'}</button></div></div></article>`}).join('')}</div>`;
+ <div class="grid">${d.ex.map((x,i)=>{const h=hist.get(x[0]),td=h.find(e=>e.d===TODAY),last=h.filter(e=>e.d!==TODAY&&e.c).slice(-1)[0],nx=nextStep(x,last),sug=last?(up(x,{...last,s:last.s||nsets(x)})?+last.c+5:last.c):'0',on=fait.get(d.id,i);return `<article class="card${on?' done':''}" id="c${i}">${IMG[x[0]]?`<div class="fig ph"><img class="a" src="programme-img/${IMG[x[0]][0]}" alt="" loading="lazy"><img class="b" src="programme-img/${IMG[x[0]][1]}" alt="Illustration : ${esc(x[0])}" loading="lazy"><span class="num">${i+1}</span></div>`:`<div class="fig"><span class="num">${i+1}</span>${svg(x[2],x[3],i,TGT[x[1]]||'')}</div>`}<div class="cb"><h3>${esc(x[0])}</h3><div class="meta"><span class="m">${esc(x[1])}</span><span class="sr">${sets(x)}</span></div>${x[4]?`<p class="note">${esc(x[4])}</p>`:''}<a class="demo" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[0]+' exercice musculation technique')}" target="_blank" rel="noopener">Voir une vidéo de l'exercice</a>${x[2]==='hang'?hangBody(x,i,td,on):`<p class="hist" id="h${i}">${histLine(x[0])}</p>${nx?`<p class="next">${nx}</p>`:''}<div class="reps" role="group" aria-label="Séries réussies"><span>Séries faites</span>${Array.from({length:nsets(x)},(_,k)=>k+1).map(n=>`<button type="button" class="rp" data-i="${i}" data-k="s" data-v="${n}" aria-pressed="${!!(td&&td.s===n)}">${n}</button>`).join('')}</div><div class="reps" role="group" aria-label="Répétitions par série"><span>Reps par série</span>${reps(x).map(r=>`<button type="button" class="rp" data-i="${i}" data-k="r" data-v="${r}" aria-pressed="${!!(td&&td.r===r)}">${r}</button>`).join('')}</div><div class="ctl"><label for="w-${d.id}-${i}">Aujourd'hui<input id="w-${d.id}-${i}" data-i="${i}" type="number" inputmode="decimal" min="0" step="2.5" placeholder="${esc(sug)}" value="${td&&td.c?esc(td.c):''}">lb</label><button class="done-b" type="button" data-i="${i}" aria-pressed="${on}">${on?'Fait ✓':'Fait'}</button></div>`}</div></article>`}).join('')}</div>`;
  anim=d.ex.filter(x=>!IMG[x[0]]).map(x=>d.ex.indexOf(x)).map(i=>({x:d.ex[i],i})).map(({x,i})=>({I:ILL[x[2]],eq:x[3],tg:TGT[x[1]]||'',g:v.querySelector(`.live[data-i="${i}"]`),ph:i*.37}));
  progress(d);}
-function renderAll(){$('#allc').innerHTML=DAYS.filter(d=>d.ex.length).map(d=>`<div class="blk" style="--dc:var(${d.c})"><h3><a href="#${d.id}">${d.nm}</a> <span>${d.foc}</span></h3><ul>${d.ex.map(x=>{const h=hist.get(x[0]).filter(e=>e.c||e.r||e.s),e=h[h.length-1];return `<li><span class="n">${esc(x[0])}</span>${e?`<span class="v">${ent(e)} ${e.d===TODAY?"aujourd'hui":fmt(e.d)}</span>`:'<span class="v none">aucune</span>'}</li>`}).join('')}</ul></div>`).join('');}
+function renderAll(){$('#allc').innerHTML=DAYS.filter(d=>d.ex.length).map(d=>`<div class="blk" style="--dc:var(${d.c})"><h3><a href="#${d.id}">${d.nm}</a> <span>${d.foc}</span></h3><ul>${d.ex.map(x=>{const h=hist.get(x[0]).filter(e=>e.c||e.r||e.s||e.h!=null),e=h[h.length-1];return `<li><span class="n">${esc(x[0])}</span>${e?`<span class="v">${ent(e)} ${e.d===TODAY?"aujourd'hui":fmt(e.d)}</span>`:'<span class="v none">aucune</span>'}</li>`}).join('')}</ul></div>`).join('');}
 function go(id){if(!DAYS.some(d=>d.id===id))id=DAYS[todayIdx()].id;cur=id;renderWeek();renderDay()}
 $('#week').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;if(location.hash!=='#'+b.dataset.id)location.hash=b.dataset.id;else go(b.dataset.id)});
 $('#week').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=DAYS.findIndex(d=>d.id===cur),n=(i+(e.key==='ArrowRight'?1:6))%7;location.hash=DAYS[n].id;setTimeout(()=>$('#t-'+DAYS[n].id)?.focus(),0)});
 $('#dayview').addEventListener('input',e=>{const t=e.target;if(!t.matches('input[data-i]'))return;const d=DAYS.find(x=>x.id===cur),name=d.ex[t.dataset.i][0];
  upd(name,{c:t.value.trim()});renderAll()});
+let HT=null;
+const beep=(f,ms)=>{try{const a=HT&&HT.ac;if(!a)return;const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+ms/1000);o.start();o.stop(a.currentTime+ms/1000)}catch(e){}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function hangDraw(){if(!HT)return;const now=performance.now(),el=(now-HT.t0)/1000,ov=$('#ov');
+ if(HT.phase==='prep'){const r=Math.ceil(HT.prep-el);$('#ovn').textContent=r>0?r:'Go';$('#ovl').textContent='Accroche-toi à la barre';$('#ovr').style.strokeDashoffset=0;
+  if(r!==HT.last){HT.last=r;if(r>0)beep(660,120)}
+  if(el>=HT.prep){HT.phase='hang';HT.t0=now;HT.last=null;beep(990,300);buzz(200)}}
+ else{const left=Math.max(0,HT.T-el),r=Math.ceil(left);$('#ovn').textContent=r;$('#ovl').textContent=`Tiens bon · objectif ${HT.T} s`;$('#ovr').style.strokeDashoffset=(1-left/HT.T)*CIRC;
+  if(r!==HT.last){HT.last=r;if(r<=3&&r>0)beep(660,120)}
+  if(left<=0){hangEnd(HT.T);return}}
+ }
+const CIRC=2*Math.PI*46;
+async function hangStart(i){const d=DAYS.find(x=>x.id===cur),x=d.ex[i];
+ HT={i,name:x[0],T:hangTarget(x[0]),phase:'prep',prep:5,t0:performance.now(),last:null};
+ try{HT.ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+ try{HT.wl=await navigator.wakeLock.request('screen')}catch(e){}
+ $('#ovres').hidden=true;$('#ovrun').hidden=false;$('#ov').hidden=false;$('#ovstop').focus();hangDraw();HT.iv=setInterval(hangDraw,100)}
+function hangEnd(held){if(!HT||HT.phase==='done')return;clearInterval(HT.iv);const {T,name,i}=HT,ok=held>=T;
+ let h=hist.get(name).filter(e=>e.d!==TODAY);h.push({d:TODAY,t:T,h:held});hist.set(name,h);
+ if(ok){beep(990,180);setTimeout(()=>beep(1320,400),220);buzz([200,100,400])}
+ fait.set(cur,i,true);snap();
+ $('#ovrun').hidden=true;$('#ovres').hidden=false;
+ $('#ovres h2').textContent=ok?'Bravo !':'Bien essayé';
+ $('#ovres p').innerHTML=ok?`Tu as tenu <b>${held} s</b>. Prochaine fois : <b>${T+HANGSTEP} s</b>.`:`Tu as tenu <b>${held} s</b> sur ${T}. Prochaine fois : encore <b>${T} s</b>.`;
+ $('#ovclose').focus();HT.phase='done'}
+function hangClose(){if(HT){clearInterval(HT.iv);try{HT.wl&&HT.wl.release()}catch(e){}try{HT.ac&&HT.ac.close()}catch(e){}}HT=null;$('#ov').hidden=true;renderDay();renderWeek();renderScore();renderWeeks();renderAll()}
+$('#ovstop').addEventListener('click',()=>{if(!HT)return;if(HT.phase==='prep'){hangClose();return}hangEnd(Math.floor((performance.now()-HT.t0)/1000))});
+$('#ovclose').addEventListener('click',hangClose);
 $('#dayview').addEventListener('click',e=>{const d=DAYS.find(x=>x.id===cur);
+ const g=e.target.closest('[data-hang]');if(g){hangStart(+g.dataset.hang);return}
  const rp=e.target.closest('.rp');if(rp){const i=+rp.dataset.i,k=rp.dataset.k,v=+rp.dataset.v,on=rp.getAttribute('aria-pressed')!=='true';upd(d.ex[i][0],{[k]:on?v:0});rp.parentNode.querySelectorAll('.rp').forEach(b=>b.setAttribute('aria-pressed',b===rp&&on));renderAll();return}
  const b=e.target.closest('.done-b');if(b){const i=b.dataset.i,on=!fait.get(cur,i);fait.set(cur,i,on);b.setAttribute('aria-pressed',on);b.textContent=on?'Fait ✓':'Fait';$('#c'+i).classList.toggle('done',on);progress(d);snap();renderWeek();renderScore();renderWeeks();return}
  if(e.target.id==='reset'){d.ex.forEach((_,i)=>fait.set(cur,i,false));snap();renderDay();renderWeek();renderScore();renderWeeks()}});
