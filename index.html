@@ -80,6 +80,17 @@ section.block{display:grid;gap:18px;padding-block:44px 8px;min-width:0}
 .tag{font:700 .68rem/1 var(--body);text-transform:uppercase;letter-spacing:.1em;padding:5px 8px;border-radius:999px;background:var(--amber-soft);color:var(--amber)}
 .tag.warn{background:var(--loss-soft);color:#ff9a9d}
 .plyr-main{display:flex;align-items:end;justify-content:space-between;gap:12px}
+.big-pk{display:flex;align-items:flex-end;gap:4px;margin-left:auto}
+.plyr-main:has(.big-pk){flex-wrap:wrap;row-gap:0}
+@media (min-width:761px){.plyr .big-pk .pickle{width:70px;margin-right:-4px}}
+.big-pk .pickle{width:96px;height:auto;flex:none;margin:-18px 0 -10px;transform-origin:50% 88%;animation:pkwob 3.4s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.tie-p .big-pk .pickle{width:78px}
+.pickle .dr{transform-box:fill-box;animation:pkdrip 2.6s ease-in infinite}
+.pickle .d2{animation-delay:.9s} .pickle .d3{animation-delay:1.7s}
+@keyframes pkwob{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes pkdrip{0%{transform:translateY(-6px);opacity:0}25%{opacity:1}100%{transform:translateY(12px);opacity:0}}
+@media (max-width:760px){.big-pk .pickle{width:80px}}
+@media (prefers-reduced-motion:reduce){.big-pk .pickle,.pickle .dr{animation:none}}
 /* Égalité : un encadré, les participants côte à côte avec « = » */
 .tie{grid-column:span var(--n);position:relative;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 14px;display:grid;gap:12px;align-content:start}
 .tie.lead{border-color:rgba(255,184,28,.45);box-shadow:0 0 0 1px rgba(255,184,28,.15),0 18px 50px -24px rgba(255,184,28,.45)}
@@ -947,6 +958,9 @@ function renderStatus(){
   $("#footSrc").textContent = SOURCE === "live" ? `Dernière mise à jour : ${fmtWhen.format(FETCHED_AT)}.` : "Résultats en direct indisponibles pour l'instant; affichage des dernières données connues.";
   $("#seasonLbl").textContent = `${CONFIG.seasonLabel} · semaine ${R.cur}`;
 }
+// Le cornichon juteux de Benoit (demande de Peter, décembre 2026)
+const PICKLE = '<svg class="pickle" viewBox="0 0 120 150" role="img" aria-label="Cornichon juteux" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pkB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2f7a26"/><stop offset=".35" stop-color="#7cc44f"/><stop offset=".62" stop-color="#5aa83a"/><stop offset="1" stop-color="#245f1d"/></linearGradient><radialGradient id="pkW" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#b6e88a"/><stop offset="1" stop-color="#3d8a2c"/></radialGradient><linearGradient id="pkD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f7b0" stop-opacity=".95"/><stop offset="1" stop-color="#8fd16a" stop-opacity=".85"/></linearGradient></defs><ellipse cx="62" cy="142" rx="30" ry="5" fill="#8fd16a" opacity=".35"/><g transform="rotate(-24 60 68)"><path d="M60 6c16 0 24 12 25 30 2 26 1 52-1 76-1 16-10 26-24 26s-23-10-24-26c-2-24-3-50-1-76 1-18 9-30 25-30z" fill="url(#pkB)" stroke="#1d4f17" stroke-width="2"/><g fill="url(#pkW)" stroke="#2a6a22" stroke-width=".8"><circle cx="47" cy="30" r="3.2"/><circle cx="70" cy="24" r="2.6"/><circle cx="76" cy="46" r="3"/><circle cx="44" cy="58" r="2.8"/><circle cx="63" cy="66" r="3.4"/><circle cx="78" cy="82" r="2.8"/><circle cx="48" cy="90" r="3.2"/><circle cx="66" cy="102" r="2.6"/><circle cx="74" cy="118" r="3"/><circle cx="52" cy="122" r="2.6"/></g><path d="M48 18c-5 14-6 50-4 84" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M52 112c0 6 2 10 5 12" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round" fill="none"/><ellipse cx="60" cy="8" rx="7" ry="3" fill="#a3d977" stroke="#1d4f17" stroke-width="1.5"/></g><g fill="url(#pkD)" stroke="#5aa83a" stroke-width=".6"><path class="dr d1" d="M86 104c3 5 5 8 5 11a5 5 0 0 1-10 0c0-3 2-6 5-11z"/><path class="dr d2" d="M96 88c2 4 4 6 4 8.5a4 4 0 0 1-8 0c0-2.5 2-4.5 4-8.5z"/><path class="dr d3" d="M30 120c2.5 4 4 6.5 4 9a4 4 0 0 1-8 0c0-2.5 1.5-5 4-9z"/></g><g fill="#fff" opacity=".8"><circle cx="84" cy="113" r="1.4"/><circle cx="94.5" cy="95" r="1.1"/><circle cx="28.8" cy="127.5" r="1.1"/></g></svg>';
+const bigPts = (p, total) => p.id === "ben" ? `<div class="big-pk" title="Cornichon juteux">${PICKLE}<div class="big">${total}<small>points</small></div></div>` : `<div class="big">${total}<small>points</small></div>`;
 function renderHero(){
   const lastW = R.lastFinal, wkNow = R.weeks[R.cur];
   const left = (p) => R.catchUp[p.id] ? "illimités" : Math.max(0, CONFIG.tradesPerSeason - R.tradesUsed[p.id]);
@@ -957,7 +971,7 @@ function renderHero(){
     return `<article class="plyr ${s.rank === 1 ? "lead" : ""}" style="--pc:${p.color}">
       <div class="plyr-top"><span class="rk">${ord(s.rank)}</span>
         ${s.rank === 1 ? `<span class="tag">En tête</span>` : cu ? `<span class="tag warn">Rattrapage</span>` : ""}</div>
-      <div class="plyr-main"><h3>${esc(p.name)}</h3><div class="big">${s.total}<small>points</small></div></div>
+      <div class="plyr-main"><h3>${esc(p.name)}</h3>${bigPts(p, s.total)}</div>
       <dl class="stats">
         <div><dt>Écart</dt><dd>${s.gap === 0 ? "—" : s.gap}</dd></div>
         <div><dt>${lastW ? "Sem. " + lastW : "Semaine"}</dt><dd>${lastW ? pt(R.pts[p.id][lastW - 1]) : "—"}</dd></div>
@@ -969,7 +983,7 @@ function renderHero(){
   const tieCard = (s) => {
     const p = s.p;
     return `<div class="tie-p" style="--pc:${p.color}">
-      <h3>${esc(p.name)}</h3><div class="big">${s.total}<small>points</small></div>
+      <h3>${esc(p.name)}</h3>${bigPts(p, s.total)}
       <dl class="stats tie-stats">
         <div><dt>${lastW ? "Sem. " + lastW : "Semaine"}</dt><dd>${lastW ? pt(R.pts[p.id][lastW - 1]) : "—"}</dd></div>
         <div><dt>Échanges</dt><dd>${left(p)}</dd></div>
