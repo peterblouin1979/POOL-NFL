@@ -215,7 +215,7 @@ svg .cab{stroke:var(--rig2);stroke-width:2}
       <li><b>Repos.</b> 2 à 3 minutes entre les séries des gros exercices (squat, développé, rowing), 60 à 90 secondes pour l'isolation.</li>
       <li><b>Échauffement.</b> 5 à 10 minutes de cardio léger, puis une ou deux séries légères sur le premier exercice.</li>
       <li><b>Manque de temps.</b> Passe à 3 séries par exercice : c'est encore très efficace.</li>
-      <li><b>Suspension à la barre.</b> Lundi, mercredi et samedi. Tu commences à 30 secondes, et chaque fois que tu tiens jusqu'au bout, le chrono suivant monte de 5 secondes.</li>
+      <li><b>Suspension à la barre.</b> Mardi, jeudi et samedi. Tu commences à 30 secondes, et chaque fois que tu tiens jusqu'au bout, le chrono suivant monte de 5 secondes.</li>
       <li><b>Douleur articulaire.</b> Ce n'est pas de la fatigue musculaire : change d'exercice et consulte au besoin.</li>
     </ul>
   </section>
@@ -265,26 +265,8 @@ const ILL={
  rdl:{a:{f:[100,128],k:[102,100],p:[100,72],s:[102,38],h:[104,22],e:[102,62],w:[104,88]},b:{k:[106,100],p:[84,72],s:[118,62],h:[134,58],e:[120,84],w:[122,108]}}
 };
 const DAYS=[
- {id:'lundi',nm:'Lundi',ab:'Lun',foc:'Poussée',mus:'Pectoraux, épaules, triceps et trapèzes',c:'--push',ex:[
-  ['Développé couché barre','Pectoraux','bench','bar'],
-  ['Développé incliné haltères','Pectoraux','incline','db'],
-  ['Écarté couché haltères','Pectoraux','fly','db','Bras légèrement pliés, ouvre jusqu\'à sentir l\'étirement des pectoraux.','3 × 8-10'],
-  ['Développé épaules haltères assis','Épaules','ohp','db'],
-  ['Élévations latérales haltères','Épaules','lat','db'],
-  ['Extension triceps à la poulie','Triceps','pushdown','handle','Avec la corde.'],
-  ['Barre au front','Triceps','skull','bar'],
-  ['Haussements d\'épaules barre','Trapèzes','shrug','bar','Barre tenue devant les cuisses. Monte les épaules droit vers les oreilles, tiens 1 seconde, redescends lentement.'],
-  ['Suspension à la barre','Prise','hang','',"Accroche-toi à la barre de traction, bras tendus, épaules engagées. Tiens jusqu'à la fin du chrono.",'Chrono']]},
- {id:'mardi',nm:'Mardi',ab:'Mar',foc:'Tirage',mus:"Dos, biceps, arrière d'épaule et avant-bras",c:'--pull',ex:[
-  ['Tirage vertical à la poulie','Dos','pulldown','handle'],
-  ['Rowing barre','Dos','row','bar'],
-  ['Rowing assis à la poulie','Dos','cablerow','handle'],
-  ['Curl haltères','Biceps','curl','db','Les deux bras en même temps, paumes vers le haut. Monte sans balancer le corps.'],
-  ['Curl marteau','Biceps','curl','db'],
-  ['Oiseau','Arrière d\'épaule','birds','db','Avec haltères, penché, ou à la machine.'],
-  ['Curl inversé haltères','Avant-bras','curl','db','Paumes vers le bas tout le long du mouvement : ça cible le dessus de l\'avant-bras.'],
-  ['Curl Zottman','Avant-bras','curl','db',"Monte paumes vers le haut, tourne les poignets en haut du mouvement, puis redescends lentement paumes vers le bas. C'est ta rotation des avant-bras."]]},
- {id:'mercredi',nm:'Mercredi',ab:'Mer',foc:'Jambes',mus:'Focus quadriceps, plus ischios, mollets, abdos et triceps',c:'--legs',ex:[
+ {id:'lundi',nm:'Lundi',ab:'Lun',foc:'Repos',mus:'Repos complet',c:'--rest',ex:[]},
+ {id:'mardi',nm:'Mardi',ab:'Mar',foc:'Jambes',mus:'Focus quadriceps, plus ischios, mollets, abdos et triceps',c:'--legs',ex:[
   ['Squat','Quadriceps','squat','bar'],
   ['Fentes bulgares haltères','Quadriceps','bulgarian','db','Pied arrière sur le banc. Fais tes 8-10 répétitions de chaque côté.'],
   ['Extension de jambes','Quadriceps','legext','pad'],
@@ -294,15 +276,33 @@ const DAYS=[
   ['Extension triceps nuque haltère','Triceps','ohext','db'],
   ['Pushdown barre droite','Triceps','pushdown','handle'],
   ['Suspension à la barre','Prise','hang','',"Accroche-toi à la barre de traction, bras tendus, épaules engagées. Tiens jusqu'à la fin du chrono.",'Chrono']]},
- {id:'jeudi',nm:'Jeudi',ab:'Jeu',foc:'Repos',mus:'Repos complet',c:'--rest',ex:[]},
+ {id:'mercredi',nm:'Mercredi',ab:'Mer',foc:'Tirage',mus:"Dos, biceps, arrière d'épaule et avant-bras",c:'--pull',ex:[
+  ['Tirage vertical à la poulie','Dos','pulldown','handle'],
+  ['Rowing barre','Dos','row','bar'],
+  ['Rowing assis à la poulie','Dos','cablerow','handle'],
+  ['Curl haltères','Biceps','curl','db','Les deux bras en même temps, paumes vers le haut. Monte sans balancer le corps.'],
+  ['Curl marteau','Biceps','curl','db'],
+  ['Oiseau','Arrière d\'épaule','birds','db','Avec haltères, penché, ou à la machine.'],
+  ['Curl inversé haltères','Avant-bras','curl','db','Paumes vers le bas tout le long du mouvement : ça cible le dessus de l\'avant-bras.'],
+  ['Curl Zottman','Avant-bras','curl','db',"Monte paumes vers le haut, tourne les poignets en haut du mouvement, puis redescends lentement paumes vers le bas. C'est ta rotation des avant-bras."]]},
+ {id:'jeudi',nm:'Jeudi',ab:'Jeu',foc:'Poussée',mus:'Pectoraux, épaules, triceps et trapèzes',c:'--push',ex:[
+  ['Développé couché barre','Pectoraux','bench','bar'],
+  ['Développé incliné haltères','Pectoraux','incline','db'],
+  ['Écarté couché haltères','Pectoraux','fly','db','Bras légèrement pliés, ouvre jusqu\'à sentir l\'étirement des pectoraux.','3 × 8-10'],
+  ['Développé épaules haltères assis','Épaules','ohp','db'],
+  ['Élévations latérales haltères','Épaules','lat','db'],
+  ['Extension triceps à la poulie','Triceps','pushdown','handle','Avec la corde.'],
+  ['Barre au front','Triceps','skull','bar'],
+  ['Haussements d\'épaules barre','Trapèzes','shrug','bar','Barre tenue devant les cuisses. Monte les épaules droit vers les oreilles, tiens 1 seconde, redescends lentement.'],
+  ['Suspension à la barre','Prise','hang','',"Accroche-toi à la barre de traction, bras tendus, épaules engagées. Tiens jusqu'à la fin du chrono.",'Chrono']]},
  {id:'vendredi',nm:'Vendredi',ab:'Ven',foc:'Pickleball',mus:'Pickleball',c:'--rest',rest:'Pickleball',ex:[]},
  {id:'samedi',nm:'Samedi',ab:'Sam',foc:'Haut du corps',mus:"Pectoraux, dos, épaules, arrière d'épaule et trapèzes",c:'--upper',ex:[
   ['Développé incliné barre','Pectoraux','incline','bar'],
   ['Écarté à la machine','Pectoraux','pecdeck','handle','Aussi appelé pec deck.'],
   ['Tractions','Dos','pullup','',"Avec élastiques tant que tu n'es pas capable seul : touche combien tu en as utilisé. Quand tu fais 4 × 10, la page t'en propose un de moins."],
   ['Rowing un bras haltère','Dos','row','db','Un genou et une main appuyés sur un banc.'],
-  ['Développé épaules haltères assis','Épaules','ohp','db','Même exercice que lundi : tes charges des deux jours sont regroupées.'],
-  ['Élévations latérales lentes','Épaules','lat','db','Avec haltères. Monte en 1 seconde, descends en 3 secondes pour varier de lundi.'],
+  ['Développé épaules haltères assis','Épaules','ohp','db','Même exercice que jeudi : tes charges des deux jours sont regroupées.'],
+  ['Élévations latérales lentes','Épaules','lat','db','Avec haltères. Monte en 1 seconde, descends en 3 secondes pour varier de jeudi.'],
   ['Haussements d\'épaules haltères','Trapèzes','shrug','db','Monte les épaules droit vers les oreilles, tiens 1 seconde, redescends lentement. Sans rouler les épaules.'],
   ['Oiseau','Arrière d\'épaule','birds','db','Deuxième séance de la semaine pour l\'arrière des épaules.','3 × 8-10'],
   ['Suspension à la barre','Prise','hang','',"Accroche-toi à la barre de traction, bras tendus, épaules engagées. Tiens jusqu'à la fin du chrono.",'Chrono']]},
@@ -379,7 +379,7 @@ const fait={get(day,i){const v=LS.get('fait:'+day+':'+i);return !!v&&v>=WK&&v<=T
 const weeks={get(){try{return JSON.parse(LS.get('semaines'))||{}}catch(e){return {}}},set(v){LS.set('semaines',JSON.stringify(v))}};
 const TRAIN=DAYS.filter(d=>d.ex.length);
 function snap(){const w=weeks.get();w[WK]={};for(const d of TRAIN)w[WK][d.id]={n:d.ex.filter((_,i)=>fait.get(d.id,i)).length,t:d.ex.length};weeks.set(w)}
-function score(e){e=e||{};let full=0,part=0,n=0,t=0;for(const d of TRAIN){const x=e[d.id]||{n:0,t:d.ex.length};n+=Math.min(x.n,x.t);t+=x.t;if(x.t&&x.n>=x.t)full++;else if(x.n>0)part++}return {full,part,days:TRAIN.length,pct:t?Math.round(100*n/t):0}}
+function score(e){e=e||{};let full=0,part=0,n=0,t=0;const ids=Object.keys(e).length?Object.keys(e):TRAIN.map(d=>d.id);for(const id of ids){const x=e[id]||{n:0,t:(DAYS.find(d=>d.id===id)||{ex:[]}).ex.length};n+=Math.min(x.n,x.t);t+=x.t;if(x.t&&x.n>=x.t)full++;else if(x.n>0)part++}return {full,part,days:TRAIN.length,pct:t?Math.round(100*n/t):0}}
 const dShort=iso=>new Date(iso+'T12:00').toLocaleDateString('fr-CA',{day:'numeric',month:'short'});
 const range=ws=>{const e=new Date(ws+'T12:00');e.setDate(e.getDate()+6);return `${dShort(ws)} au ${dShort(isoOf(e))}`};
 function renderScore(){const c=score(weeks.get()[WK]);
@@ -473,6 +473,9 @@ try{if(!localStorage.getItem('loup:migre-h')){for(const d of DAYS){const old=d.i
 try{if(!LS.get('migre-wk')){const w=weeks.get();for(const d of TRAIN)d.ex.forEach((_,i)=>{const v=LS.get('fait:'+d.id+':'+i);if(!v||!/^\d{4}-\d\d-\d\d$/.test(v))return;const ws=wkStart(v);if(ws>=WK)return;w[ws]=w[ws]||{};w[ws][d.id]=w[ws][d.id]||{n:0,t:d.ex.length};w[ws][d.id].n++});weeks.set(w);LS.set('migre-wk','1')}}catch(e){}
 /* Saturday's shoulder press is now done with dumbbells: bring its saved weights over to the dumbbell exercise, once */
 try{if(!LS.get('migre-ohp')){const o=hist.get('Développé épaules à la machine');if(o.length){const n=hist.get('Développé épaules haltères assis');hist.set('Développé épaules haltères assis',[...n,...o.filter(e=>!n.some(x=>x.d===e.d))].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0))}LS.set('migre-ohp','1')}}catch(e){}
+try{if(!LS.get('migre-jours')){const mv={lundi:'jeudi',mardi:'mercredi',mercredi:'mardi'},keep={};
+ for(const o in mv)for(let i=0;i<12;i++){const v=LS.get('fait:'+o+':'+i);if(v){keep[mv[o]+':'+i]=v;LS.del('fait:'+o+':'+i)}}
+ for(const k in keep)LS.set('fait:'+k,keep[k]);const w=weeks.get();delete w[WK];weeks.set(w);LS.set('migre-jours','1')}}catch(e){}
 snap();
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 go(location.hash.slice(1));
